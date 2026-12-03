@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Request — NepalPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16px; line-height: 1.55; letter-spacing: -0.011em; background-color: #f8fafc; color: #0f172a; display: flex; flex-direction: column; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    h1, h2, h3 { color: #0f172a; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
+    .page-main { flex: 1; min-height: calc(100vh - 68px); padding: 2.5rem 0 5rem; }
+    .page-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+    .page-title { font-size: 1.875rem; font-weight: 800; letter-spacing: -0.03em; }
+    .page-subtitle { font-size: 0.95rem; color: #64748b; margin-top: 0.4rem; }
+
+    /* Navbar */
+    .navbar { height: 68px; position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0; }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; flex-shrink: 0; }
+    .brand-badge { width: 38px; height: 38px; background: #dc2626; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .brand-name { font-size: 1.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .brand-name span { color: #dc2626; }
+    .brand-sub { font-size: 0.725rem; color: #64748b; }
+    .nav-links { display: flex; align-items: center; gap: 0.5rem; list-style: none; }
+    .nav-link { padding: 0.45rem 0.8rem; font-size: 0.925rem; font-weight: 500; color: #475569; border-radius: 6px; }
+    .nav-link:hover { color: #0f172a; background: #f1f5f9; }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .mobile-toggle { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.45rem 0.6rem; cursor: pointer; }
+    .mobile-drawer { display: none; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 1rem 1.5rem 1.25rem; }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer-links { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.85rem; }
+    .mobile-drawer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; }
+
+    /* Cards & Forms */
+    .edit-stack { display: flex; flex-direction: column; gap: 1.5rem; max-width: 880px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.5rem; box-shadow: 0 1px 3px 0 rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.06); }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .form-control { width: 100%; padding: 0.6875rem 0.95rem; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.9375rem; font-family: inherit; outline: none; background: #fff; }
+    .form-control:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.12); }
+    .form-error { font-size: 0.8rem; color: #dc2626; margin-top: 0.3rem; display: none; }
+
+    .item-row { display: grid; grid-template-columns: 1fr 110px 130px auto; gap: 0.75rem; align-items: start; margin-bottom: 0.75rem; }
+    .pledge-note { font-size: 0.75rem; color: #b45309; margin-top: 0.25rem; }
+
+    /* Buttons & Alerts */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.625rem 1.25rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+    .btn-primary { background: #dc2626; color: #fff; }
+    .btn-primary:hover { background: #b91c1c; }
+    .btn-secondary { background: #0f172a; color: #fff; }
+    .btn-outline { background: #fff; color: #0f172a; border-color: #e2e8f0; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 0.4rem 0.85rem; font-size: 0.8125rem; border-radius: 6px; }
+    .alert { padding: 0.9rem 1.15rem; border-radius: 10px; font-size: 0.9rem; border: 1px solid transparent; margin-bottom: 1.25rem; }
+    .alert-warning { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .alert-success { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; display: none; }
+    .danger-card { border-color: #fecaca; background: #fffafa; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+
+    /* Modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 200; }
+    .modal-overlay.open { display: flex; }
+    .modal-content { width: 100%; max-width: 540px; background: #fff; border-radius: 18px; padding: 2rem; box-shadow: 0 24px 48px rgba(15,23,42,0.18); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .modal-title { font-size: 1.25rem; font-weight: 700; }
+    .modal-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #f1f5f9; }
+
+    /* Footer */
+    .site-footer { background: #090d16; color: #94a3b8; border-top: 1px solid #1e293b; padding: 2rem 0 1.75rem; margin-top: auto; }
+    .footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #1a2234; }
+    .footer-brand { display: flex; align-items: center; gap: 0.65rem; }
+    .footer-badge { width: 26px; height: 26px; background: #dc2626; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; font-size: 0.875rem; }
+    .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 1.15rem; font-size: 0.8125rem; color: #64748b; }
+
+    @media (max-width: 960px) { .nav-links, .nav-actions { display: none; } .mobile-toggle { display: inline-flex; } }
+    @media (max-width: 640px) {
+      .container { padding: 0 1rem; }
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+      .item-row { grid-template-columns: 1fr 80px 95px auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../home/index.html" class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Nepal<span>Pulse</span></div>
+          <div class="brand-sub">Connecting Needs with Kindness</div>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../home/index.html" class="nav-link">Home</a></li>
+        <li><a href="browse-requests.html" class="nav-link">Browse Requests</a></li>
+        <li><a href="../home/about.html" class="nav-link">How It Works</a></li>
+        <li><a href="../home/about.html" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="my-donations.html" class="btn btn-outline btn-sm">My Donations</a>
+        <a href="my-requests.html" class="btn btn-outline btn-sm" style="border-color:#dc2626;color:#dc2626;background:#fef2f2;">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="../admin/verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+      <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="../home/index.html" class="nav-link">Home</a>
+        <a href="browse-requests.html" class="nav-link">Browse Requests</a>
+        <a href="../home/about.html" class="nav-link">About</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <a href="my-donations.html" class="btn btn-outline btn-sm">My Donations</a>
+        <a href="my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="../admin/verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div style="margin-bottom:1rem;">
+        <a href="my-requests.html" style="font-size:0.875rem;font-weight:600;color:#64748b;">&larr; Back to My Requests</a>
+      </div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Edit Donation Request</h1>
+          <p class="page-subtitle">Update your active community drive details or add additional physical items needed.</p>
+        </div>
+      </div>
+
+      <div id="saveAlert" class="alert alert-success"></div>
+
+      <form id="editRequestForm" class="edit-stack" novalidate>
+        <section class="card" aria-label="Request details">
+          <h2 style="font-size:1.125rem;margin-bottom:1.1rem;">Request Information</h2>
+
+          <div class="form-group">
+            <label class="form-label" for="reqTitle">Request Title</label>
+            <input type="text" id="reqTitle" class="form-control" value="Sindhupalchok Winter Blanket Drive" />
+            <div class="form-error" id="titleError">Request title is required.</div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label class="form-label" for="reqCategory">Category</label>
+              <select id="reqCategory" class="form-control">
+                <option value="Clothing" selected>Clothing</option>
+                <option value="Education">Education</option>
+                <option value="Food">Food</option>
+                <option value="Hygiene">Hygiene</option>
+                <option value="Household">Household</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reqUrgency">Urgency</label>
+              <select id="reqUrgency" class="form-control">
+                <option value="High" selected>High Urgency</option>
+                <option value="Medium">Medium Urgency</option>
+                <option value="Normal">Standard</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reqLocation">Location</label>
+              <input type="text" id="reqLocation" class="form-control" value="Chautara, Sindhupalchok" />
+              <div class="form-error" id="locationError">Location is required.</div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="reqDesc">Description</label>
+            <textarea id="reqDesc" class="form-control" rows="3">Warm woolen blankets and winter layers for 40 families in Chautara Ward 4 affected by the cold wave. Items must be clean and usable.</textarea>
+            <div class="form-error" id="descError">Please provide a description (at least 15 characters).</div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="reqPhone">Contact Phone (visible to matched donors only)</label>
+            <input type="tel" id="reqPhone" class="form-control" value="9841002211" />
+            <div class="form-error" id="phoneError">Enter a valid 10-digit Nepal phone number.</div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Physical items">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;">
+            <h2 style="font-size:1.125rem;">Requested Physical Items</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="addItemBtn">+ Add Item</button>
+          </div>
+
+          <div class="alert alert-warning" style="margin-bottom:1.15rem;">
+            <strong>Note:</strong> Pledged quantities cannot be reduced below amounts already committed by donors.
+          </div>
+
+          <div id="itemsContainer"></div>
+          <div class="form-error" id="itemsError" style="margin-bottom:0.75rem;"></div>
+
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.25rem;">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="my-requests.html" class="btn btn-outline">Cancel</a>
+          </div>
+        </section>
+
+        <section class="card danger-card" aria-label="Danger zone">
+          <div>
+            <h2 style="font-size:1.05rem;color:#dc2626;">Close Request Early</h2>
+            <p style="font-size:0.875rem;color:#64748b;margin-top:0.2rem;">Stop accepting new donor pledges if local relief needs have already been met.</p>
+          </div>
+          <button type="button" class="btn btn-danger" id="openCloseModalBtn">Close Request Early</button>
+        </section>
+      </form>
+    </div>
+  </main>
+
+  <!-- Close Request Early Modal -->
+  <div class="modal-overlay" id="closeRequestModal" role="dialog" aria-modal="true" aria-labelledby="closeModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="closeModalTitle">Close Request Early?</h2>
+        <button type="button" class="modal-close" id="closeModalX" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p style="font-size:0.95rem;color:#475569;margin-bottom:1rem;">
+        Closing <strong>Sindhupalchok Winter Blanket Drive</strong> removes it from public Browse Requests. Existing in-transit pledges will still be tracked until delivery.
+      </p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="cancelCloseBtn">Keep Active</button>
+        <button type="button" class="btn btn-danger" id="confirmCloseBtn">Confirm Close Request</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <p style="font-size:0.875rem;">NepalPulse — Verified, non-monetary physical goods donation platform across Nepal.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="../home/index.html">Home</a></li>
+          <li><a href="browse-requests.html">Browse Requests</a></li>
+          <li><a href="../home/about.html">How It Works</a></li>
+          <li><a href="../home/about.html">About</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 NepalPulse. Physical-item donations only.</span>
+        <span>Connecting Needs with Kindness</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const items = [
+      { name: 'Woolen Blankets', qty: 40, unit: 'pieces', committed: 16 },
+      { name: 'Baby Blankets', qty: 15, unit: 'pieces', committed: 6 },
+      { name: 'Thermal Shawls', qty: 20, unit: 'pieces', committed: 0 }
+    ];
+
+    function renderItems() {
+      const container = document.getElementById('itemsContainer');
+      container.innerHTML = items.map((item, idx) => `
+        <div class="item-row">
+          <div>
+            <input type="text" class="form-control item-name" data-idx="${idx}" value="${item.name}" placeholder="Item name" />
+            ${item.committed > 0 ? `<div class="pledge-note">${item.committed} already pledged (minimum quantity: ${item.committed})</div>` : ''}
+          </div>
+          <input type="number" class="form-control item-qty" data-idx="${idx}" value="${item.qty}" min="${Math.max(1, item.committed)}" />
+          <input type="text" class="form-control item-unit" data-idx="${idx}" value="${item.unit}" placeholder="Unit" />
+          <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${idx})" ${item.committed > 0 ? 'disabled style="opacity:0.45;cursor:not-allowed;" title="Cannot remove item with active pledges"' : ''}>Remove</button>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('.item-name').forEach(el => {
+        el.addEventListener('input', e => { items[e.target.dataset.idx].name = e.target.value; });
+      });
+      container.querySelectorAll('.item-qty').forEach(el => {
+        el.addEventListener('input', e => { items[e.target.dataset.idx].qty = parseInt(e.target.value || '0', 10); });
+      });
+      container.querySelectorAll('.item-unit').forEach(el => {
+        el.addEventListener('input', e => { items[e.target.dataset.idx].unit = e.target.value; });
+      });
+    }
+
+    window.removeItem = function(idx) {
+      if (items[idx].committed > 0) return;
+      items.splice(idx, 1);
+      renderItems();
+    };
+
+    document.getElementById('addItemBtn').addEventListener('click', () => {
+      items.push({ name: '', qty: 1, unit: 'pieces', committed: 0 });
+      renderItems();
+    });
+
+    document.getElementById('editRequestForm').addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+      const title = document.getElementById('reqTitle').value.trim();
+      const location = document.getElementById('reqLocation').value.trim();
+      const desc = document.getElementById('reqDesc').value.trim();
+      const phone = document.getElementById('reqPhone').value.trim();
+
+      document.getElementById('titleError').style.display = title ? 'none' : 'block';
+      if (!title) valid = false;
+
+      document.getElementById('locationError').style.display = location ? 'none' : 'block';
+      if (!location) valid = false;
+
+      document.getElementById('descError').style.display = desc.length >= 15 ? 'none' : 'block';
+      if (desc.length < 15) valid = false;
+
+      const phoneOk = /^9[678]\d{8}$/.test(phone);
+      document.getElementById('phoneError').style.display = phoneOk ? 'none' : 'block';
+      if (!phoneOk) valid = false;
+
+      const itemsErr = document.getElementById('itemsError');
+      itemsErr.style.display = 'none';
+      for (const it of items) {
+        if (!it.name.trim() || !it.unit.trim() || it.qty <= 0) {
+          itemsErr.textContent = 'Every item must have a name, unit, and quantity greater than 0.';
+          itemsErr.style.display = 'block';
+          valid = false;
+          break;
+        }
+        if (it.qty < it.committed) {
+          itemsErr.textContent = `"${it.name}" quantity cannot be less than ${it.committed} already pledged.`;
+          itemsErr.style.display = 'block';
+          valid = false;
+          break;
+        }
+      }
+
+      if (!valid) return;
+
+      const alertBox = document.getElementById('saveAlert');
+      alertBox.textContent = `Changes saved for "${title}" (${items.length} physical item lines).`;
+      alertBox.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const modal = document.getElementById('closeRequestModal');
+    document.getElementById('openCloseModalBtn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('closeModalX').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('cancelCloseBtn').addEventListener('click', () => modal.classList.remove('open'));
+    document.getElementById('confirmCloseBtn').addEventListener('click', () => {
+      modal.classList.remove('open');
+      const alertBox = document.getElementById('saveAlert');
+      alertBox.textContent = 'Request closed early. No new donor pledges will be accepted.';
+      alertBox.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    });
+
+    renderItems();
+  </script>
+</body>
+</html>
