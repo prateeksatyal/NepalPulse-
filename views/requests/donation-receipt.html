@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Donation Receipt &amp; Dispatch — NepalPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16px; line-height: 1.55; letter-spacing: -0.011em; background-color: #f8fafc; color: #0f172a; display: flex; flex-direction: column; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    h1, h2, h3 { color: #0f172a; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
+    .page-main { flex: 1; min-height: calc(100vh - 68px); padding: 2.5rem 0 5rem; }
+    .page-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+    .page-title { font-size: 1.875rem; font-weight: 800; letter-spacing: -0.03em; }
+    .page-subtitle { font-size: 0.95rem; color: #64748b; margin-top: 0.4rem; }
+
+    /* Navbar */
+    .navbar { height: 68px; position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0; }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; flex-shrink: 0; }
+    .brand-badge { width: 38px; height: 38px; background: #dc2626; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .brand-name { font-size: 1.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .brand-name span { color: #dc2626; }
+    .brand-sub { font-size: 0.725rem; color: #64748b; }
+    .nav-links { display: flex; align-items: center; gap: 0.5rem; list-style: none; }
+    .nav-link { padding: 0.45rem 0.8rem; font-size: 0.925rem; font-weight: 500; color: #475569; border-radius: 6px; }
+    .nav-link:hover { color: #0f172a; background: #f1f5f9; }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .mobile-toggle { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.45rem 0.6rem; cursor: pointer; }
+    .mobile-drawer { display: none; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 1rem 1.5rem 1.25rem; }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer-links { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.85rem; }
+    .mobile-drawer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; }
+
+    /* Layout & Cards */
+    .receipt-grid { display: grid; grid-template-columns: 1fr 390px; gap: 1.5rem; align-items: start; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.5rem; box-shadow: 0 1px 3px 0 rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.06); }
+    .info-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #64748b; font-weight: 500; }
+    .info-value { color: #0f172a; font-weight: 600; text-align: right; }
+
+    /* Buttons, Badges & Forms */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.625rem 1.25rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+    .btn-primary { background: #dc2626; color: #fff; }
+    .btn-primary:hover { background: #b91c1c; }
+    .btn-secondary { background: #0f172a; color: #fff; }
+    .btn-outline { background: #fff; color: #0f172a; border-color: #e2e8f0; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 0.4rem 0.85rem; font-size: 0.8125rem; border-radius: 6px; }
+    .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.775rem; font-weight: 600; border: 1px solid transparent; }
+    .badge-info { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+    .badge-warning { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .form-group { margin-bottom: 1.15rem; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.45rem; }
+    .form-control { width: 100%; padding: 0.6875rem 0.95rem; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.9375rem; font-family: inherit; outline: none; background: #fff; }
+    .form-control:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.12); }
+    .form-error { font-size: 0.8rem; color: #dc2626; margin-top: 0.3rem; display: none; }
+    .alert { padding: 0.95rem 1.2rem; border-radius: 10px; font-size: 0.9rem; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; margin-bottom: 1.25rem; display: none; }
+
+    /* Upload Box */
+    .upload-box { display: block; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 1.5rem; text-align: center; background: #f8fafc; cursor: pointer; transition: border-color 0.15s ease, background-color 0.15s ease; }
+    .upload-box:hover { border-color: #dc2626; background: #fef2f2; }
+    .preview-card { margin-top: 0.85rem; padding: 0.75rem 1rem; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 10px; display: none; align-items: center; justify-content: space-between; gap: 0.75rem; font-size: 0.85rem; }
+    .preview-thumb { max-width: 100%; max-height: 190px; border-radius: 10px; margin-top: 0.75rem; display: none; border: 1px solid #e2e8f0; }
+
+    /* Footer */
+    .site-footer { background: #090d16; color: #94a3b8; border-top: 1px solid #1e293b; padding: 2rem 0 1.75rem; margin-top: auto; }
+    .footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #1a2234; }
+    .footer-brand { display: flex; align-items: center; gap: 0.65rem; }
+    .footer-badge { width: 26px; height: 26px; background: #dc2626; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; font-size: 0.875rem; }
+    .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 1.15rem; font-size: 0.8125rem; color: #64748b; }
+
+    @media (max-width: 960px) {
+      .nav-links, .nav-actions { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .receipt-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) { .container { padding: 0 1rem; } }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../home/index.html" class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Nepal<span>Pulse</span></div>
+          <div class="brand-sub">Connecting Needs with Kindness</div>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="../home/index.html" class="nav-link">Home</a></li>
+        <li><a href="browse-requests.html" class="nav-link">Browse Requests</a></li>
+        <li><a href="../home/about.html" class="nav-link">How It Works</a></li>
+        <li><a href="../home/about.html" class="nav-link">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="my-donations.html" class="btn btn-outline btn-sm" style="border-color:#dc2626;color:#dc2626;background:#fef2f2;">My Donations</a>
+        <a href="my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="../admin/verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+      <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="../home/index.html" class="nav-link">Home</a>
+        <a href="browse-requests.html" class="nav-link">Browse Requests</a>
+        <a href="../home/about.html" class="nav-link">About</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <a href="my-donations.html" class="btn btn-outline btn-sm">My Donations</a>
+        <a href="my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="../admin/verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div style="margin-bottom:1rem;">
+        <a href="my-donations.html" style="font-size:0.875rem;font-weight:600;color:#64748b;">&larr; Back to My Donations</a>
+      </div>
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Donation Handover &amp; Courier Proof</h1>
+          <p class="page-subtitle">Submit dispatch details and receipt proof within your 3-day delivery commitment.</p>
+        </div>
+        <span class="badge badge-info">Ref #D-1084</span>
+      </div>
+
+      <div id="dispatchSuccess" class="alert"></div>
+
+      <div class="receipt-grid">
+        <section class="card" aria-label="Dispatch form">
+          <h2 style="font-size:1.15rem;margin-bottom:1.1rem;">Dispatch &amp; Proof Details</h2>
+          <form id="dispatchForm" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="courierSelect">Courier / Handover Method</label>
+              <select id="courierSelect" class="form-control">
+                <option value="">Select courier or drop-off method</option>
+                <option value="Pathao Express">Pathao Express</option>
+                <option value="Sundar Courier">Sundar Courier</option>
+                <option value="Local In-Person Drop-off">Local In-Person Drop-off</option>
+              </select>
+              <div class="form-error" id="courierError">Please choose a courier or handover method.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="trackingNumber">Tracking or Waybill Number</label>
+              <input type="text" id="trackingNumber" class="form-control" placeholder="e.g. PTH-2026-88412 (or IN-PERSON-WARD4)" />
+              <div class="form-error" id="trackingError">Please enter a tracking or waybill number.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Courier Receipt / Handover Photo</label>
+              <label class="upload-box" for="receiptFile">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2" style="margin-bottom:0.4rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <div style="font-weight:600;font-size:0.9rem;">Click to upload waybill or handover photo</div>
+                <div style="font-size:0.8rem;color:#64748b;margin-top:0.2rem;">JPG, PNG, or PDF up to 5MB</div>
+                <input type="file" id="receiptFile" accept="image/*,.pdf" hidden />
+              </label>
+              <div class="preview-card" id="filePreviewCard">
+                <span id="fileNameText" style="font-weight:600;"></span>
+                <button type="button" class="btn btn-outline btn-sm" id="removeFileBtn">Remove</button>
+              </div>
+              <img id="thumbPreview" class="preview-thumb" alt="Selected proof preview" />
+              <div class="form-error" id="fileError">Please attach a courier receipt or handover photo.</div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="dispatchNote">Handover Remarks (optional)</label>
+              <textarea id="dispatchNote" class="form-control" rows="3" placeholder="e.g. Packed in 2 waterproof sacks; handed to ward coordinator."></textarea>
+            </div>
+
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:1.5rem;">
+              <button type="submit" class="btn btn-primary">Confirm Dispatch</button>
+              <a href="my-donations.html" class="btn btn-outline">Cancel</a>
+            </div>
+          </form>
+        </section>
+
+        <aside class="card" aria-label="Handover and recipient summary">
+          <h2 style="font-size:1.1rem;margin-bottom:0.75rem;">Handover Summary</h2>
+          <div class="info-row">
+            <span class="info-label">Donation Reference</span>
+            <span class="info-value">#D-1084</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Drive Title</span>
+            <span class="info-value">Sindhupalchok Winter Blanket Drive</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Pledged Physical Items</span>
+            <span class="info-value">6 Woolen Blankets, 4 Thermal Shawls</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Recipient Name</span>
+            <span class="info-value">Sita Sharma</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Delivery Address</span>
+            <span class="info-value">Chautara Ward 4 Relief Desk, Sindhupalchok</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Recipient Contact</span>
+            <span class="info-value">9841002211</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Commitment Deadline</span>
+            <span class="info-value"><span class="badge badge-warning">1 day 14 hrs left</span></span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <p style="font-size:0.875rem;">NepalPulse — Verified, non-monetary physical goods donation platform across Nepal.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="../home/index.html">Home</a></li>
+          <li><a href="browse-requests.html">Browse Requests</a></li>
+          <li><a href="../home/about.html">How It Works</a></li>
+          <li><a href="../home/about.html">About</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 NepalPulse. Physical-item donations only.</span>
+        <span>Connecting Needs with Kindness</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById('receiptFile');
+    const previewCard = document.getElementById('filePreviewCard');
+    const fileNameText = document.getElementById('fileNameText');
+    const thumbPreview = document.getElementById('thumbPreview');
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      fileNameText.textContent = `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB)`;
+      previewCard.style.display = 'flex';
+      document.getElementById('fileError').style.display = 'none';
+
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = e => {
+          thumbPreview.src = e.target.result;
+          thumbPreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+      } else {
+        thumbPreview.style.display = 'none';
+      }
+    });
+
+    document.getElementById('removeFileBtn').addEventListener('click', () => {
+      fileInput.value = '';
+      previewCard.style.display = 'none';
+      thumbPreview.style.display = 'none';
+    });
+
+    document.getElementById('dispatchForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const courier = document.getElementById('courierSelect').value;
+      const tracking = document.getElementById('trackingNumber').value.trim();
+      const hasFile = fileInput.files && fileInput.files.length > 0;
+      let valid = true;
+
+      document.getElementById('courierError').style.display = courier ? 'none' : 'block';
+      if (!courier) valid = false;
+
+      document.getElementById('trackingError').style.display = tracking.length >= 4 ? 'none' : 'block';
+      if (tracking.length < 4) valid = false;
+
+      document.getElementById('fileError').style.display = hasFile ? 'none' : 'block';
+      if (!hasFile) valid = false;
+
+      if (!valid) return;
+
+      const banner = document.getElementById('dispatchSuccess');
+      banner.textContent = `Dispatch confirmed for #D-1084 via ${courier} (Tracking: ${tracking}). Sita Sharma has been notified to confirm receipt.`;
+      banner.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
