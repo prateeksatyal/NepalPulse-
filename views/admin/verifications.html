@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pending Verification — NepalPulse Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16px; line-height: 1.55; letter-spacing: -0.011em; background-color: #f8fafc; color: #0f172a; display: flex; flex-direction: column; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    h1, h2, h3 { color: #0f172a; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
+    .page-main { flex: 1; min-height: calc(100vh - 68px); padding: 2.5rem 0 5rem; }
+    .page-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+    .page-title { font-size: 1.875rem; font-weight: 800; letter-spacing: -0.03em; }
+    .page-subtitle { font-size: 0.95rem; color: #64748b; margin-top: 0.4rem; }
+
+    /* Navbar */
+    .navbar { height: 68px; position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0; }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; flex-shrink: 0; }
+    .brand-badge { width: 38px; height: 38px; background: #dc2626; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .brand-name { font-size: 1.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .brand-name span { color: #dc2626; }
+    .brand-sub { font-size: 0.725rem; color: #64748b; }
+    .nav-links { display: flex; align-items: center; gap: 0.5rem; list-style: none; }
+    .nav-link { padding: 0.45rem 0.8rem; font-size: 0.925rem; font-weight: 500; color: #475569; border-radius: 6px; }
+    .nav-link:hover { color: #0f172a; background: #f1f5f9; }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .mobile-toggle { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.45rem 0.6rem; cursor: pointer; }
+    .mobile-drawer { display: none; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 1rem 1.5rem 1.25rem; }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer-links { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.85rem; }
+    .mobile-drawer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; }
+
+    /* Admin Sub-Navigation */
+    .admin-subnav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.5rem; margin-bottom: 1.75rem; }
+    .admin-tab { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.95rem; border-radius: 8px; font-size: 0.875rem; font-weight: 600; color: #475569; }
+    .admin-tab:hover { background: #f1f5f9; color: #0f172a; }
+    .admin-tab.active { background: #0f172a; color: #fff; }
+    .admin-tab-count { padding: 0.1rem 0.45rem; border-radius: 9999px; background: #dc2626; color: #fff; font-size: 0.725rem; font-weight: 700; }
+
+    /* Cards, Buttons, Badges */
+    .queue-list { display: flex; flex-direction: column; gap: 1rem; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.5rem; box-shadow: 0 1px 3px 0 rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.06); }
+    .queue-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+    .queue-meta { font-size: 0.85rem; color: #64748b; margin-top: 0.3rem; }
+    .items-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+    .item-chip { padding: 0.35rem 0.75rem; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.84rem; font-weight: 600; }
+    .queue-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.9rem; border-top: 1px solid #f1f5f9; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.625rem 1.25rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+    .btn-primary { background: #dc2626; color: #fff; }
+    .btn-secondary { background: #0f172a; color: #fff; }
+    .btn-success { background: #15803d; color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-outline { background: #fff; color: #0f172a; border-color: #e2e8f0; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 0.4rem 0.85rem; font-size: 0.8125rem; border-radius: 6px; }
+    .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.775rem; font-weight: 600; border: 1px solid transparent; }
+    .badge-danger { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+    .badge-warning { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .badge-info { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+    .badge-neutral { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
+
+    /* Alert & Modals */
+    .alert { padding: 0.9rem 1.15rem; border-radius: 10px; font-size: 0.9rem; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; margin-bottom: 1.25rem; display: none; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 200; }
+    .modal-overlay.open { display: flex; }
+    .modal-content { width: 100%; max-width: 600px; background: #fff; border-radius: 18px; padding: 2rem; box-shadow: 0 24px 48px rgba(15,23,42,0.18); max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .modal-title { font-size: 1.25rem; font-weight: 700; }
+    .modal-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #f1f5f9; }
+    .form-control { width: 100%; padding: 0.6875rem 0.95rem; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.9375rem; font-family: inherit; outline: none; }
+    .form-control:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.12); }
+    .evidence-box { background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem; margin-bottom: 0.75rem; }
+
+    /* Footer */
+    .site-footer { background: #090d16; color: #94a3b8; border-top: 1px solid #1e293b; padding: 2rem 0 1.75rem; margin-top: auto; }
+    .footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #1a2234; }
+    .footer-brand { display: flex; align-items: center; gap: 0.65rem; }
+    .footer-badge { width: 26px; height: 26px; background: #dc2626; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; font-size: 0.875rem; }
+    .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 1.15rem; font-size: 0.8125rem; color: #64748b; }
+
+    @media (max-width: 960px) {
+      .nav-links, .nav-actions { display: none; }
+      .mobile-toggle { display: inline-flex; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../home/index.html" class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Nepal<span>Pulse</span></div>
+          <div class="brand-sub">Connecting Needs with Kindness</div>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="../home/index.html" class="nav-link">Home</a></li>
+        <li><a href="../requests/browse-requests.html" class="nav-link">Browse Requests</a></li>
+        <li><a href="#" class="nav-link">How It Works</a></li>
+        <li><a href="#" class="nav-link">About</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="../requests/my-donations.html" class="btn btn-outline btn-sm">My Donations</a>
+        <a href="../requests/my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+
+      <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="../home/index.html" class="nav-link">Home</a>
+        <a href="../requests/browse-requests.html" class="nav-link">Browse Requests</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <a href="../requests/my-donations.html" class="btn btn-outline btn-sm">My Donations</a>
+        <a href="../requests/my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Pending Verification</h1>
+          <p class="page-subtitle">Inspect ward letters and community evidence before publishing requests to donors.</p>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Navigation -->
+      <nav class="admin-subnav" aria-label="Admin sections">
+        <a href="dashboard.html" class="admin-tab">Dashboard</a>
+        <a href="verifications.html" class="admin-tab active">
+          Pending Verification <span class="admin-tab-count" id="pendingBadgeCount">3</span>
+        </a>
+        <a href="#" class="admin-tab">Donations</a>
+        <a href="#" class="admin-tab">Disputes <span class="admin-tab-count">1</span></a>
+        <a href="#" class="admin-tab">Users &amp; Roles</a>
+        <a href="#" class="admin-tab">Trust Ratings</a>
+      </nav>
+
+      <div id="adminAlert" class="alert"></div>
+
+      <section class="queue-list" id="verificationQueue" aria-label="Verification queue"></section>
+    </div>
+  </main>
+
+  <!-- Evidence Preview Modal -->
+  <div class="modal-overlay" id="evidenceModal" role="dialog" aria-modal="true" aria-labelledby="evidenceModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="evidenceModalTitle">Supporting Evidence</h2>
+        <button type="button" class="modal-close" data-close="evidenceModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div id="evidenceModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="evidenceModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reject Modal -->
+  <div class="modal-overlay" id="rejectModal" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="rejectModalTitle">Reject Request</h2>
+        <button type="button" class="modal-close" data-close="rejectModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="rejectForm">
+        <p style="font-size:0.9rem;color:#64748b;margin-bottom:1rem;" id="rejectTargetLabel"></p>
+        <label style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:0.4rem;" for="rejectReasonInput">Rejection Reason (required)</label>
+        <textarea id="rejectReasonInput" class="form-control" rows="3" placeholder="Explain what documentation is missing or invalid..."></textarea>
+        <div id="rejectError" style="font-size:0.8rem;color:#dc2626;margin-top:0.3rem;display:none;">Please provide a clear rejection reason before submitting.</div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="rejectModal">Cancel</button>
+          <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <p style="font-size:0.875rem;">NepalPulse — Verified, non-monetary physical goods donation platform across Nepal.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="../home/index.html">Home</a></li>
+          <li><a href="../requests/browse-requests.html">Browse Requests</a></li>
+          <li><a href="#">How It Works</a></li>
+          <li><a href="#">About</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 NepalPulse. Physical-item donations only.</span>
+        <span>Connecting Needs with Kindness</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const queue = [
+      {
+        id: 'VER-301',
+        title: 'Sindhupalchok High-Altitude Blanket Relief',
+        requester: 'Sita Sharma (9841002211)',
+        location: 'Chautara, Sindhupalchok',
+        category: 'Clothing',
+        urgency: 'High Urgency',
+        urgencyClass: 'badge-danger',
+        submitted: '2 hrs ago',
+        items: ['40 x Woolen Blankets', '15 x Baby Blankets', '20 x Thermal Caps'],
+        evidence: ['ward-4-recommendation.pdf', 'beneficiary-household-list.pdf', 'community-shelter-photo.jpg']
+      },
+      {
+        id: 'VER-302',
+        title: 'Pokhara Community School Stationery Drive',
+        requester: 'Gita K.C. (9856011223)',
+        location: 'Ward 6, Pokhara',
+        category: 'Education',
+        urgency: 'Medium Urgency',
+        urgencyClass: 'badge-warning',
+        submitted: '6 hrs ago',
+        items: ['120 x Notebook & Pen Sets', '30 x School Bags'],
+        evidence: ['school-principal-letter.pdf', 'student-roster.pdf']
+      },
+      {
+        id: 'VER-303',
+        title: 'Chitwan Flood-Affected Hygiene Kits',
+        requester: 'Hari Bahadur (9845099887)',
+        location: 'Ratnanagar, Chitwan',
+        category: 'Hygiene',
+        urgency: 'High Urgency',
+        urgencyClass: 'badge-danger',
+        submitted: '1 day ago',
+        items: ['50 x Family Hygiene Kits', '40 x Mosquito Nets'],
+        evidence: ['municipality-verification.pdf']
+      }
+    ];
+
+    let rejectTargetId = null;
+
+    function renderQueue() {
+      const container = document.getElementById('verificationQueue');
+      document.getElementById('pendingBadgeCount').textContent = queue.length;
+
+      if (!queue.length) {
+        container.innerHTML = '<div class="card"><p style="color:#64748b;">All pending community requests have been reviewed.</p></div>';
+        return;
+      }
+
+      container.innerHTML = queue.map(q => `
+        <article class="card">
+          <div class="queue-top">
+            <div>
+              <h2 style="font-size:1.125rem;">${q.title}</h2>
+              <div class="queue-meta">Requester: <strong>${q.requester}</strong> &middot; ${q.location} &middot; Submitted ${q.submitted}</div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <span class="badge badge-info">${q.category}</span>
+              <span class="badge ${q.urgencyClass}">${q.urgency}</span>
+            </div>
+          </div>
+
+          <div class="items-pills">
+            ${q.items.map(i => `<span class="item-chip">${i}</span>`).join('')}
+          </div>
+
+          <div class="queue-footer">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openEvidence('${q.id}')">Preview Evidence (${q.evidence.length} files)</button>
+            <div style="display:flex;gap:0.5rem;">
+              <button type="button" class="btn btn-success btn-sm" onclick="approveRequest('${q.id}')">Approve &amp; Publish</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="openReject('${q.id}')">Reject with Reason</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    window.openEvidence = function(id) {
+      const item = queue.find(q => q.id === id);
+      document.getElementById('evidenceModalTitle').textContent = `Evidence — ${item.title}`;
+      document.getElementById('evidenceModalBody').innerHTML = item.evidence.map(file => `
+        <div class="evidence-box">
+          <div style="font-weight:700;font-size:0.9rem;color:#0f172a;">${file}</div>
+          <div style="font-size:0.8rem;color:#64748b;margin-top:0.25rem;">Verified attachment uploaded by ${item.requester} &middot; Readable scan</div>
+        </div>
+      `).join('');
+      document.getElementById('evidenceModal').classList.add('open');
+    };
+
+    window.approveRequest = function(id) {
+      const idx = queue.findIndex(q => q.id === id);
+      if (idx === -1) return;
+      const title = queue[idx].title;
+      queue.splice(idx, 1);
+      renderQueue();
+      const alertBox = document.getElementById('adminAlert');
+      alertBox.textContent = `"${title}" has been approved and published to Browse Requests.`;
+      alertBox.style.display = 'block';
+    };
+
+    window.openReject = function(id) {
+      rejectTargetId = id;
+      const item = queue.find(q => q.id === id);
+      document.getElementById('rejectTargetLabel').textContent = `Rejecting: ${item.title}`;
+      document.getElementById('rejectError').style.display = 'none';
+      document.getElementById('rejectModal').classList.add('open');
+    };
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.getAttribute('data-close')).classList.remove('open');
+      });
+    });
+
+    document.getElementById('rejectForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const reason = document.getElementById('rejectReasonInput').value.trim();
+      if (!reason) {
+        document.getElementById('rejectError').style.display = 'block';
+        return;
+      }
+      const idx = queue.findIndex(q => q.id === rejectTargetId);
+      if (idx !== -1) {
+        const title = queue[idx].title;
+        queue.splice(idx, 1);
+        document.getElementById('rejectModal').classList.remove('open');
+        e.target.reset();
+        renderQueue();
+        const alertBox = document.getElementById('adminAlert');
+        alertBox.textContent = `"${title}" rejected. Requester notified with feedback.`;
+        alertBox.style.display = 'block';
+      }
+    });
+
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    });
+
+    renderQueue();
+  </script>
+</body>
+</html>
