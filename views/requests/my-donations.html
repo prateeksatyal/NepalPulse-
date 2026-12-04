@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Donations — NepalPulse</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16px; line-height: 1.55; letter-spacing: -0.011em; background-color: #f8fafc; color: #0f172a; display: flex; flex-direction: column; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    h1, h2, h3 { color: #0f172a; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
+    .page-main { flex: 1; min-height: calc(100vh - 68px); padding: 2.5rem 0 5rem; }
+    .page-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+    .page-title { font-size: 1.875rem; font-weight: 800; letter-spacing: -0.03em; }
+    .page-subtitle { font-size: 0.95rem; color: #64748b; margin-top: 0.4rem; }
+
+    /* Navbar */
+    .navbar { height: 68px; position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0; }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; flex-shrink: 0; }
+    .brand-badge { width: 38px; height: 38px; background: #dc2626; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .brand-name { font-size: 1.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .brand-name span { color: #dc2626; }
+    .brand-sub { font-size: 0.725rem; color: #64748b; }
+    .nav-links { display: flex; align-items: center; gap: 0.5rem; list-style: none; }
+    .nav-link { padding: 0.45rem 0.8rem; font-size: 0.925rem; font-weight: 500; color: #475569; border-radius: 6px; }
+    .nav-link:hover { color: #0f172a; background: #f1f5f9; }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .mobile-toggle { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.45rem 0.6rem; cursor: pointer; }
+    .mobile-drawer { display: none; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 1rem 1.5rem 1.25rem; }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer-links { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.85rem; }
+    .mobile-drawer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; }
+
+    /* Stats & Cards */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.75rem; }
+    .stat-card, .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.35rem 1.5rem; box-shadow: 0 1px 3px 0 rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.06); }
+    .stat-label { font-size: 0.8125rem; font-weight: 600; color: #64748b; margin-bottom: 0.4rem; }
+    .stat-value { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.025em; }
+
+    /* Buttons, Filters, Badges */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.625rem 1.25rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; white-space: nowrap; }
+    .btn-primary { background: #dc2626; color: #fff; }
+    .btn-primary:hover { background: #b91c1c; }
+    .btn-secondary { background: #0f172a; color: #fff; }
+    .btn-secondary:hover { background: #1e293b; }
+    .btn-outline { background: #fff; color: #0f172a; border-color: #e2e8f0; }
+    .btn-outline:hover { background: #f1f5f9; border-color: #cbd5e1; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-sm { padding: 0.4rem 0.85rem; font-size: 0.8125rem; border-radius: 6px; }
+    .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .filter-pill { padding: 0.45rem 1rem; font-size: 0.85rem; font-weight: 600; font-family: inherit; border-radius: 9999px; border: 1px solid #e2e8f0; background: #fff; color: #475569; cursor: pointer; }
+    .filter-pill.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .badge { display: inline-flex; align-items: center; padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.775rem; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+    .badge-success { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+    .badge-warning { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .badge-info { color: #1d4ed8; background: #eff6ff; border-color: #bfdbfe; }
+    .badge-purple { color: #6d28d9; background: #f5f3ff; border-color: #ddd6fe; }
+    .badge-disputed { color: #991b1b; background: #fee2e2; border-color: #fecaca; }
+    .badge-neutral { color: #475569; background: #f1f5f9; border-color: #e2e8f0; }
+
+    /* Commitments */
+    .commitments-grid { display: flex; flex-direction: column; gap: 1rem; }
+    .commitment-card { display: flex; flex-direction: column; gap: 1rem; }
+    .commitment-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+    .commitment-meta { display: flex; flex-wrap: wrap; gap: 0.75rem; font-size: 0.85rem; color: #64748b; margin-top: 0.3rem; }
+    .commitment-badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .items-pills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .item-chip { padding: 0.35rem 0.75rem; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.84rem; font-weight: 600; }
+    .commitment-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 0.9rem; border-top: 1px solid #f1f5f9; }
+    .commitment-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+    /* Alert & Modals */
+    .alert { padding: 0.9rem 1.15rem; border-radius: 10px; font-size: 0.9rem; border: 1px solid #bbf7d0; background: #f0fdf4; color: #15803d; margin-bottom: 1.25rem; display: none; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 200; }
+    .modal-overlay.open { display: flex; }
+    .modal-content { width: 100%; max-width: 600px; background: #fff; border-radius: 18px; padding: 2rem; box-shadow: 0 24px 48px rgba(15,23,42,0.18); max-height: 90vh; overflow-y: auto; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .modal-title { font-size: 1.25rem; font-weight: 700; }
+    .modal-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #f1f5f9; }
+    .form-group { margin-bottom: 1.1rem; }
+    .form-label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; }
+    .form-control { width: 100%; padding: 0.6875rem 0.95rem; border: 1px solid #e2e8f0; border-radius: 10px; font-size: 0.9375rem; font-family: inherit; outline: none; }
+    .form-control:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.12); }
+    .form-hint { font-size: 0.8rem; color: #64748b; margin-top: 0.35rem; }
+
+    /* Footer */
+    .site-footer { background: #090d16; color: #94a3b8; border-top: 1px solid #1e293b; padding: 2rem 0 1.75rem; margin-top: auto; }
+    .footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #1a2234; }
+    .footer-brand { display: flex; align-items: center; gap: 0.65rem; }
+    .footer-badge { width: 26px; height: 26px; background: #dc2626; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; font-size: 0.875rem; }
+    .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 1.15rem; font-size: 0.8125rem; color: #64748b; }
+
+    @media (max-width: 960px) {
+      .nav-links, .nav-actions { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 1rem; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="../home/index.html" class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Nepal<span>Pulse</span></div>
+          <div class="brand-sub">Connecting Needs with Kindness</div>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="../home/index.html" class="nav-link">Home</a></li>
+        <li><a href="browse-requests.html" class="nav-link">Browse Requests</a></li>
+        <li><a href="#" class="nav-link">How It Works</a></li>
+        <li><a href="#" class="nav-link">About</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="my-donations.html" class="btn btn-outline btn-sm" style="border-color:#dc2626;color:#dc2626;background:#fef2f2;">My Donations</a>
+        <a href="my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="../admin/verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+
+      <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="../home/index.html" class="nav-link">Home</a>
+        <a href="browse-requests.html" class="nav-link">Browse Requests</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <a href="my-donations.html" class="btn btn-outline btn-sm">My Donations</a>
+        <a href="my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="../admin/verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">My Donations</h1>
+          <p class="page-subtitle">Track your pledged physical-item commitments and 3-day delivery deadlines.</p>
+        </div>
+        <a href="browse-requests.html" class="btn btn-primary">Browse Active Requests</a>
+      </div>
+
+      <div id="statusAlert" class="alert"></div>
+
+      <section class="stats-grid" aria-label="Donation summary">
+        <div class="stat-card">
+          <div class="stat-label">Total Pledges</div>
+          <div class="stat-value" id="statTotal">4</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending Delivery</div>
+          <div class="stat-value" style="color:#1d4ed8;" id="statPending">1</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Awaiting Confirmation</div>
+          <div class="stat-value" style="color:#6d28d9;" id="statAwaiting">1</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completed</div>
+          <div class="stat-value" style="color:#15803d;" id="statCompleted">1</div>
+        </div>
+      </section>
+
+      <div class="filter-bar" role="group" aria-label="Filter commitments by status">
+        <button type="button" class="filter-pill active" data-filter="all">All</button>
+        <button type="button" class="filter-pill" data-filter="pending">Pending Delivery</button>
+        <button type="button" class="filter-pill" data-filter="awaiting">Awaiting Confirmation</button>
+        <button type="button" class="filter-pill" data-filter="completed">Completed</button>
+        <button type="button" class="filter-pill" data-filter="disputed">Disputed</button>
+      </div>
+
+      <section class="commitments-grid" id="commitmentsList" aria-label="Donation commitments"></section>
+    </div>
+  </main>
+
+  <!-- Upload Proof Modal -->
+  <div class="modal-overlay" id="proofModal" role="dialog" aria-modal="true" aria-labelledby="proofModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="proofModalTitle">Upload Delivery Proof</h2>
+        <button type="button" class="modal-close" data-close="proofModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <form id="proofForm">
+        <input type="hidden" id="proofDonationId" />
+        <p style="font-size:0.9rem;color:#64748b;margin-bottom:1.15rem;" id="proofDonationLabel"></p>
+        <div class="form-group">
+          <label class="form-label" for="proofMethod">Handover / Courier Method</label>
+          <select class="form-control" id="proofMethod" required>
+            <option value="">Select delivery method</option>
+            <option value="Direct Drop-off">Direct Drop-off at Collection Point</option>
+            <option value="Pathao Parcel">Pathao Parcel</option>
+            <option value="Nepal Can Move">Nepal Can Move</option>
+            <option value="Local Bus Cargo">Local Bus Cargo</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="proofTracking">Waybill / Tracking Number (optional for direct drop-off)</label>
+          <input type="text" class="form-control" id="proofTracking" placeholder="e.g. NCM-2026-4491" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="proofFile">Receipt or Handover Photo</label>
+          <input type="file" class="form-control" id="proofFile" accept="image/*,.pdf" required />
+          <div class="form-hint">JPG, PNG, or PDF up to 5MB.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close="proofModal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Proof</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cancel Pledge Modal -->
+  <div class="modal-overlay" id="cancelModal" role="dialog" aria-modal="true" aria-labelledby="cancelModalTitle">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="cancelModalTitle">Cancel Donation Pledge</h2>
+        <button type="button" class="modal-close" data-close="cancelModal" aria-label="Close modal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <p style="font-size:0.95rem;color:#475569;margin-bottom:1rem;">
+        Are you sure you want to cancel pledge <strong id="cancelDonationRef"></strong>? Reserved quantities will be released back to the community request.
+      </p>
+      <div class="form-group">
+        <label class="form-label" for="cancelReason">Reason for cancellation</label>
+        <textarea class="form-control" id="cancelReason" rows="3" placeholder="Briefly explain why you cannot complete this delivery..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close="cancelModal">Keep Pledge</button>
+        <button type="button" class="btn btn-danger" id="confirmCancelBtn">Confirm Cancellation</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <p style="font-size:0.875rem;">NepalPulse — Verified, non-monetary physical goods donation platform across Nepal.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="../home/index.html">Home</a></li>
+          <li><a href="browse-requests.html">Browse Requests</a></li>
+          <li><a href="#">How It Works</a></li>
+          <li><a href="#">About</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 NepalPulse. Physical-item donations only.</span>
+        <span>Connecting Needs with Kindness</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const commitments = [
+      {
+        id: 'D-1084',
+        title: 'Sindhupalchok Winter Blanket Drive',
+        district: 'Sindhupalchok',
+        recipient: 'Sita Sharma',
+        pledgedDate: '29 Nov 2026',
+        deadlineText: '1 day 14 hrs left',
+        deadlineUrgent: true,
+        status: 'pending',
+        statusLabel: 'Pending Delivery',
+        items: ['6 x Woolen Blankets', '4 x Thermal Shawls']
+      },
+      {
+        id: 'D-1071',
+        title: 'Chitwan Warm Jackets Distribution',
+        district: 'Chitwan',
+        recipient: 'Bikram Thapa',
+        pledgedDate: '27 Nov 2026',
+        deadlineText: 'Proof uploaded 28 Nov',
+        deadlineUrgent: false,
+        status: 'awaiting',
+        statusLabel: 'Awaiting Confirmation',
+        items: ['5 x Winter Jackets (Adult)', '3 x Children Sweaters']
+      },
+      {
+        id: 'D-1049',
+        title: 'Pokhara School Stationery Sets',
+        district: 'Pokhara',
+        recipient: 'Gita K.C.',
+        pledgedDate: '20 Nov 2026',
+        deadlineText: 'Confirmed delivered',
+        deadlineUrgent: false,
+        status: 'completed',
+        statusLabel: 'Completed',
+        items: ['25 x Notebook Sets', '25 x Pencil Boxes']
+      },
+      {
+        id: 'D-1042',
+        title: 'Winter Blanket Drive — Ward 4',
+        district: 'Kathmandu',
+        recipient: 'Sita Sharma',
+        pledgedDate: '18 Nov 2026',
+        deadlineText: 'Partial receipt reported',
+        deadlineUrgent: true,
+        status: 'disputed',
+        statusLabel: 'Disputed',
+        items: ['10 x Woolen Blankets']
+      }
+    ];
+
+    let activeFilter = 'all';
+    let cancelTargetId = null;
+
+    const statusBadgeClass = {
+      pending: 'badge-info',
+      awaiting: 'badge-purple',
+      completed: 'badge-success',
+      disputed: 'badge-disputed'
+    };
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = commitments.length;
+      document.getElementById('statPending').textContent = commitments.filter(c => c.status === 'pending').length;
+      document.getElementById('statAwaiting').textContent = commitments.filter(c => c.status === 'awaiting').length;
+      document.getElementById('statCompleted').textContent = commitments.filter(c => c.status === 'completed').length;
+    }
+
+    function renderCommitments() {
+      const container = document.getElementById('commitmentsList');
+      const filtered = activeFilter === 'all' ? commitments : commitments.filter(c => c.status === activeFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="card"><p style="color:#64748b;">No donation commitments match this filter.</p></div>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => `
+        <article class="card commitment-card">
+          <div class="commitment-top">
+            <div>
+              <h2 style="font-size:1.125rem;">${c.title}</h2>
+              <div class="commitment-meta">
+                <span>Ref: <strong>#${c.id}</strong></span>
+                <span>Location: ${c.district}</span>
+                <span>Recipient: ${c.recipient}</span>
+                <span>Pledged: ${c.pledgedDate}</span>
+              </div>
+            </div>
+            <div class="commitment-badges">
+              <span class="badge ${c.deadlineUrgent ? 'badge-warning' : 'badge-neutral'}">${c.deadlineText}</span>
+              <span class="badge ${statusBadgeClass[c.status]}">${c.statusLabel}</span>
+            </div>
+          </div>
+
+          <div class="items-pills">
+            ${c.items.map(i => `<span class="item-chip">${i}</span>`).join('')}
+          </div>
+
+          <div class="commitment-footer">
+            <a href="request-details.html" class="btn btn-outline btn-sm">View Request Details</a>
+            <div class="commitment-actions">
+              ${c.status === 'pending' ? `
+                <button type="button" class="btn btn-primary btn-sm" onclick="openProofModal('${c.id}')">Upload Proof</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="openCancelModal('${c.id}')">Cancel Pledge</button>
+              ` : ''}
+              ${c.status === 'awaiting' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openProofModal('${c.id}')">Update Proof</button>` : ''}
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    window.openProofModal = function(id) {
+      const item = commitments.find(c => c.id === id);
+      if (!item) return;
+      document.getElementById('proofDonationId').value = id;
+      document.getElementById('proofDonationLabel').textContent = `Commitment #${item.id} — ${item.title}`;
+      openModal('proofModal');
+    };
+
+    window.openCancelModal = function(id) {
+      cancelTargetId = id;
+      document.getElementById('cancelDonationRef').textContent = `#${id}`;
+      openModal('cancelModal');
+    };
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
+    });
+
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        pill.classList.add('active');
+        activeFilter = pill.getAttribute('data-filter');
+        renderCommitments();
+      });
+    });
+
+    document.getElementById('proofForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('proofDonationId').value;
+      const target = commitments.find(c => c.id === id);
+      if (target) {
+        target.status = 'awaiting';
+        target.statusLabel = 'Awaiting Confirmation';
+        target.deadlineText = 'Proof uploaded today';
+        target.deadlineUrgent = false;
+      }
+      closeModal('proofModal');
+      e.target.reset();
+      updateStats();
+      renderCommitments();
+      const alertBox = document.getElementById('statusAlert');
+      alertBox.textContent = `Delivery proof submitted for #${id}. Status updated to Awaiting Confirmation.`;
+      alertBox.style.display = 'block';
+    });
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+      const idx = commitments.findIndex(c => c.id === cancelTargetId);
+      if (idx !== -1) {
+        const removedId = commitments[idx].id;
+        commitments.splice(idx, 1);
+        closeModal('cancelModal');
+        document.getElementById('cancelReason').value = '';
+        updateStats();
+        renderCommitments();
+        const alertBox = document.getElementById('statusAlert');
+        alertBox.textContent = `Pledge #${removedId} cancelled and items released back to the request.`;
+        alertBox.style.display = 'block';
+      }
+    });
+
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    });
+
+    updateStats();
+    renderCommitments();
+  </script>
+</body>
+</html>
