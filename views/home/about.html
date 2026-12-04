@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About NepalPulse — Connecting Needs with Kindness</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; font-size: 16px; line-height: 1.55; letter-spacing: -0.011em; background-color: #f8fafc; color: #0f172a; display: flex; flex-direction: column; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+    a { text-decoration: none; color: inherit; }
+    h1, h2, h3 { color: #0f172a; font-weight: 700; line-height: 1.25; letter-spacing: -0.025em; }
+    .container { max-width: 1240px; width: 100%; margin: 0 auto; padding: 0 1.5rem; }
+    .page-main { flex: 1; min-height: calc(100vh - 68px); padding: 2.5rem 0 5rem; }
+
+    /* Navbar */
+    .navbar { height: 68px; position: sticky; top: 0; z-index: 100; background: rgba(255,255,255,0.94); backdrop-filter: blur(12px); border-bottom: 1px solid #e2e8f0; }
+    .nav-inner { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; flex-shrink: 0; }
+    .brand-badge { width: 38px; height: 38px; background: #dc2626; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .brand-name { font-size: 1.25rem; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; }
+    .brand-name span { color: #dc2626; }
+    .brand-sub { font-size: 0.725rem; color: #64748b; }
+    .nav-links { display: flex; align-items: center; gap: 0.5rem; list-style: none; }
+    .nav-link { padding: 0.45rem 0.8rem; font-size: 0.925rem; font-weight: 500; color: #475569; border-radius: 6px; }
+    .nav-link:hover { color: #0f172a; background: #f1f5f9; }
+    .nav-link.active { color: #dc2626; background: #fef2f2; font-weight: 600; }
+    .nav-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .mobile-toggle { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.45rem 0.6rem; cursor: pointer; }
+    .mobile-drawer { display: none; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 1rem 1.5rem 1.25rem; }
+    .mobile-drawer.open { display: block; }
+    .mobile-drawer-links { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 0.85rem; }
+    .mobile-drawer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid #f1f5f9; }
+
+    /* Buttons & Badges */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.625rem 1.25rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 600; font-family: inherit; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+    .btn-primary { background: #dc2626; color: #fff; }
+    .btn-primary:hover { background: #b91c1c; }
+    .btn-secondary { background: #0f172a; color: #fff; }
+    .btn-outline { background: #fff; color: #0f172a; border-color: #e2e8f0; }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-sm { padding: 0.4rem 0.85rem; font-size: 0.8125rem; border-radius: 6px; }
+    .badge { display: inline-flex; align-items: center; padding: 0.3rem 0.75rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 600; color: #dc2626; background: #fef2f2; border: 1px solid #fecaca; }
+
+    /* Sections */
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1.5rem; box-shadow: 0 1px 3px 0 rgba(15,23,42,0.04), 0 0 0 1px rgba(15,23,42,0.06); }
+    .hero-card { padding: 2.75rem 2rem; text-align: center; margin-bottom: 2rem; }
+    .hero-title { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.03em; margin-top: 0.9rem; }
+    .hero-title span { color: #dc2626; }
+    .hero-desc { max-width: 680px; margin: 0.85rem auto 1.5rem; color: #475569; font-size: 1rem; }
+
+    .section-heading { font-size: 1.4rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .section-sub { font-size: 0.95rem; color: #64748b; margin-bottom: 1.35rem; }
+
+    .model-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+    .workflow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+    .step-num { width: 32px; height: 32px; border-radius: 8px; background: #dc2626; color: #fff; font-weight: 800; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; margin-bottom: 0.85rem; }
+    .step-title { font-size: 1.02rem; margin-bottom: 0.4rem; }
+    .step-text { font-size: 0.88rem; color: #475569; }
+
+    /* FAQ Accordion */
+    .faq-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .faq-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; }
+    .faq-trigger { width: 100%; padding: 1.15rem 1.35rem; background: #fff; border: none; text-align: left; font-family: inherit; font-size: 0.98rem; font-weight: 700; color: #0f172a; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .faq-trigger:hover { background: #f8fafc; }
+    .faq-answer { display: none; padding: 0 1.35rem 1.15rem; font-size: 0.92rem; color: #475569; border-top: 1px solid #f1f5f9; padding-top: 0.85rem; }
+    .faq-item.open .faq-answer { display: block; }
+    .faq-icon { transition: transform 0.15s ease; flex-shrink: 0; }
+    .faq-item.open .faq-icon { transform: rotate(180deg); }
+
+    /* Footer */
+    .site-footer { background: #090d16; color: #94a3b8; border-top: 1px solid #1e293b; padding: 2rem 0 1.75rem; margin-top: auto; }
+    .footer-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #1a2234; }
+    .footer-brand { display: flex; align-items: center; gap: 0.65rem; }
+    .footer-badge { width: 26px; height: 26px; background: #dc2626; border-radius: 7px; display: flex; align-items: center; justify-content: center; color: #fff; flex-shrink: 0; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; font-size: 0.875rem; }
+    .footer-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 1.15rem; font-size: 0.8125rem; color: #64748b; }
+
+    @media (max-width: 960px) {
+      .nav-links, .nav-actions { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .workflow-grid { grid-template-columns: repeat(2, 1fr); }
+      .model-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 1rem; }
+      .workflow-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 1.75rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Nepal<span>Pulse</span></div>
+          <div class="brand-sub">Connecting Needs with Kindness</div>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="../requests/browse-requests.html" class="nav-link">Browse Requests</a></li>
+        <li><a href="about.html" class="nav-link active">How It Works</a></li>
+        <li><a href="about.html" class="nav-link active">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="../requests/my-donations.html" class="btn btn-outline btn-sm">My Donations</a>
+        <a href="../requests/my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="../admin/verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+      <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <div class="mobile-drawer-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="../requests/browse-requests.html" class="nav-link">Browse Requests</a>
+        <a href="about.html" class="nav-link active">About</a>
+      </div>
+      <div class="mobile-drawer-actions">
+        <a href="../requests/my-donations.html" class="btn btn-outline btn-sm">My Donations</a>
+        <a href="../requests/my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
+        <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
+        <a href="../admin/verifications.html" class="btn btn-secondary btn-sm">Admin Console</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <div class="container">
+      <!-- Hero -->
+      <section class="card hero-card">
+        <span class="badge">Non-Monetary Physical Donation Platform</span>
+        <h1 class="hero-title">Connecting Needs with <span>Kindness.</span></h1>
+        <p class="hero-desc">
+          NepalPulse is a verified, transparent physical-item donation management system built for communities across Nepal. Instead of collecting money, we match real, admin-checked needs directly with donors who deliver essential goods.
+        </p>
+        <div style="display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
+          <a href="../requests/browse-requests.html" class="btn btn-primary">Browse Active Requests</a>
+          <a href="../requests/create-request.html" class="btn btn-outline">Submit a Request</a>
+        </div>
+      </section>
+
+      <!-- Non-Monetary Model -->
+      <h2 class="section-heading">Why Physical-Goods Only?</h2>
+      <p class="section-sub">Our non-monetary model eliminates cash-handling risk and keeps every donation accountable.</p>
+      <section class="model-grid" aria-label="Physical donation principles">
+        <article class="card">
+          <h3 style="font-size:1.05rem;margin-bottom:0.45rem;">Zero Cash Transfers</h3>
+          <p class="step-text">Donors never send money through the platform. Every pledge is a concrete physical item—such as blankets, stationery, or dry rations.</p>
+        </article>
+        <article class="card">
+          <h3 style="font-size:1.05rem;margin-bottom:0.45rem;">Admin Evidence Verification</h3>
+          <p class="step-text">Ward letters, school notices, and field photos are reviewed privately by admins before a drive is published to donors.</p>
+        </article>
+        <article class="card">
+          <h3 style="font-size:1.05rem;margin-bottom:0.45rem;">Tracked 3-Day Delivery</h3>
+          <p class="step-text">Pledged items are reserved for 3 days so others do not double-donate, backed by courier waybills and recipient confirmation.</p>
+        </article>
+      </section>
+
+      <!-- 4-Step Workflow -->
+      <h2 class="section-heading">How NepalPulse Works</h2>
+      <p class="section-sub">Four transparent steps from verified community need to confirmed delivery.</p>
+      <section class="workflow-grid" aria-label="Four-step workflow">
+        <article class="card">
+          <div class="step-num">1</div>
+          <h3 class="step-title">Submit Verified Request</h3>
+          <p class="step-text">Requesters list exact physical items, quantities, and upload supporting ward or community evidence for admin review.</p>
+        </article>
+        <article class="card">
+          <div class="step-num">2</div>
+          <h3 class="step-title">Partial or Full Pledge</h3>
+          <p class="step-text">Donors browse approved drives and reserve only the quantities they can genuinely provide—even a small part of a drive.</p>
+        </article>
+        <article class="card">
+          <div class="step-num">3</div>
+          <h3 class="step-title">Three-Day Delivery and Proof</h3>
+          <p class="step-text">Donors dispatch items via courier or drop-off within 3 days and upload waybill or handover photo proof.</p>
+        </article>
+        <article class="card">
+          <div class="step-num">4</div>
+          <h3 class="step-title">Receipt Confirmation and Trust</h3>
+          <p class="step-text">Recipients confirm full or partial receipt, updating fulfilled counts and building internal donor trust scores.</p>
+        </article>
+      </section>
+
+      <!-- FAQ Accordion -->
+      <h2 class="section-heading">Frequently Asked Questions</h2>
+      <p class="section-sub">Common questions about cash donations, verification, and fraud prevention.</p>
+      <section class="faq-list" aria-label="Frequently asked questions">
+        <div class="faq-item open">
+          <button type="button" class="faq-trigger" aria-expanded="true">
+            <span>Can I donate money or transfer funds through NepalPulse?</span>
+            <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-answer">
+            No. NepalPulse is strictly a non-monetary physical-item donation platform. We do not process eSewa, Khalti, bank transfers, or cash pledges. Donors reserve and deliver actual physical goods.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>How are community requests verified before going live?</span>
+            <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-answer">
+            Every submitted request enters an Admin Verification queue. Admins inspect supporting evidence—such as ward office letters, institution documents, and site photos—before approving the request. Supporting documents remain private to reviewers.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-trigger" aria-expanded="false">
+            <span>How does NepalPulse prevent fake pledges or missing deliveries?</span>
+            <svg class="faq-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="faq-answer">
+            Reserved items carry a strict 3-day delivery deadline and require courier tracking or handover proof. If a shipment is incomplete or disputed, recipients can open a dispute for admin arbitration, and unfulfilled commitments reduce the donor's internal reliability rating.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <div class="footer-badge" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <p style="font-size:0.875rem;">NepalPulse — Verified, non-monetary physical goods donation platform across Nepal.</p>
+        </div>
+        <ul class="footer-links">
+          <li><a href="index.html">Home</a></li>
+          <li><a href="../requests/browse-requests.html">Browse Requests</a></li>
+          <li><a href="about.html">How It Works</a></li>
+          <li><a href="about.html">About</a></li>
+        </ul>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 NepalPulse. Physical-item donations only.</span>
+        <span>Connecting Needs with Kindness</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.faq-trigger').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.closest('.faq-item');
+        const isOpen = item.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    });
+
+    document.getElementById('mobileToggle').addEventListener('click', () => {
+      document.getElementById('mobileDrawer').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
