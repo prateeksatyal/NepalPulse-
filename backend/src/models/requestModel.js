@@ -55,13 +55,18 @@ async function createRequestWithItemsAndEvidence({
   }
 }
 
-async function getApprovedRequests({ category, search }) {
+async function getApprovedRequests({ category, location, search }) {
   const params = [];
   const conditions = [`dr.status = 'approved'`];
 
   if (category && category.toLowerCase() !== 'all') {
     params.push(category);
     conditions.push(`LOWER(dr.category) = LOWER($${params.length})`);
+  }
+
+  if (location) {
+    params.push(`%${location}%`);
+    conditions.push(`dr.location ILIKE $${params.length}`);
   }
 
   if (search) {
