@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const multer = require('multer');
 
-const uploadDir = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'public/uploads/evidence');
+const uploadDir = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({

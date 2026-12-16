@@ -6,6 +6,7 @@ const { uploadEvidence } = require('../middleware/uploadMiddleware');
 const router = express.Router();
 
 router.get('/', requestController.listRequests);
+router.get('/my-requests', authenticateToken, requestController.myRequests);
 router.get('/my', authenticateToken, requestController.myRequests);
 router.get('/:id', requestController.getRequestDetails);
 router.post('/', authenticateToken, uploadEvidence.array('evidence', 5), requestController.createRequest);
