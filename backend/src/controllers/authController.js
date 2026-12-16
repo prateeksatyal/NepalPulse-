@@ -10,6 +10,15 @@ function signToken(user) {
   );
 }
 
+function setTokenCookie(res, token) {
+  res.cookie('token', token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 7 * 24 * 60 * 60 * 1000
+  });
+}
+
 async function register(req, res, next) {
   try {
     const { fullName, email, password, phone, district } = req.body;
@@ -28,6 +37,7 @@ async function register(req, res, next) {
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await userModel.createUser({ fullName: fullName.trim(), email, passwordHash, phone, district });
     const token = signToken(user);
+    setTokenCookie(res, token);
 
     return res.status(201).json({ success: true, token, user });
   } catch (err) {
@@ -54,6 +64,8 @@ async function login(req, res, next) {
 
     const { password_hash, ...user } = userRecord;
     const token = signToken(user);
+    setTokenCookie(res, token);
+
     return res.json({ success: true, token, user });
   } catch (err) {
     return next(err);
@@ -72,38 +84,13 @@ async function getMe(req, res, next) {
   }
 }
 
-async function updateProfile(req, res, next) {
-  try {
-    const { fullName, phone, district } = req.body;
-    if (!fullName) {
-      return res.status(400).json({ success: false, message: 'Full name is required.' });
-    }
-    const updated = await userModel.updateUserProfile(req.user.id, { fullName: fullName.trim(), phone, district });
-    return res.json({ success: true, user: updated });
-  } catch (err) {
-    return next(err);
-  }
+function logout(req, res) {
+  res.clearCookie('token', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production'
+  });
+  return res.json({ success: true, message: 'Logged out successfully.' });
 }
 
-async function changePassword(req, res, next) {
-  try {
-    const { currentPassword, newPassword } = req.body;
-    if (!currentPassword || !newPassword || newPassword.length < 8) {
-      return res.status(400).json({ success: false, message: 'Valid current password and new password (min 8 chars) are required.' });
-    }
-
-    const userRecord = await userModel.findUserByEmail(req.user.email);
-    const matches = await bcrypt.compare(currentPassword, userRecord.password_hash);
-    if (!matches) {
-      return res.status(401).json({ success: false, message: 'Current password is incorrect.' });
-    }
-
-    const passwordHash = await bcrypt.hash(newPassword, 10);
-    await userModel.updateUserPassword(req.user.id, passwordHash);
-    return res.json({ success: true, message: 'Password updated successfully.' });
-  } catch (err) {
-    return next(err);
-  }
-}
-
-module.exports = { register, login, getMe, updateProfile, changePassword };
+module.exports = { register, login, getMe, logout };

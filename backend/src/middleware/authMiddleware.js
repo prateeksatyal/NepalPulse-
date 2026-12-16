@@ -1,29 +1,35 @@
 const jwt = require('jsonwebtoken');
 
-function authenticateToken(req, res, next) {
+function protect(req, res, next) {
+  const cookieToken = req.cookies && req.cookies.token;
   const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const token = cookieToken || bearerToken;
 
   if (!token) {
-    return res.status(401).json({ success: false, message: 'Authentication token required.' });
+    return res.status(401).json({ success: false, message: 'Not authorized. Please log in.' });
   }
 
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET || 'dev_secret_change_me');
-    req.user = payload;
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev_secret_change_me');
+    req.user = decoded;
     return next();
   } catch (err) {
-    return res.status(401).json({ success: false, message: 'Invalid or expired token.' });
+    return res.status(401).json({ success: false, message: 'Invalid or expired authentication token.' });
   }
 }
 
-function requireRole(role) {
+function authorize(...roles) {
   return (req, res, next) => {
-    if (!req.user || req.user.role !== role) {
-      return res.status(403).json({ success: false, message: 'Insufficient permissions.' });
+    if (!req.user || !roles.includes(req.user.role)) {
+      return res.status(403).json({ success: false, message: 'Forbidden: insufficient role permissions.' });
     }
     return next();
   };
 }
 
-module.exports = { authenticateToken, requireRole };
+module.exports = {
+  protect,
+  authorize,
+  authenticateToken: protect
+};
