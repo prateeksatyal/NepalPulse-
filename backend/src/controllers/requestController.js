@@ -45,6 +45,7 @@ async function listRequests(req, res, next) {
   try {
     const requests = await requestModel.getApprovedRequests({
       category: req.query.category,
+      location: req.query.location,
       search: req.query.search
     });
     return res.json({ success: true, requests });
