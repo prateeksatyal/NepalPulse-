@@ -90,6 +90,7 @@
       .hero-title { font-size: 1.75rem; }
     }
   </style>
+  <link rel="stylesheet" href="/public/css/nepalpulse.css" />
 </head>
 <body>
 
@@ -107,8 +108,8 @@
       <ul class="nav-links">
         <li><a href="index.html" class="nav-link">Home</a></li>
         <li><a href="../requests/browse-requests.html" class="nav-link">Browse Requests</a></li>
-        <li><a href="about.html" class="nav-link active">How It Works</a></li>
-        <li><a href="about.html" class="nav-link active">About</a></li>
+        <li><a href="about.html#how-it-works" class="nav-link" id="navHowItWorks">How It Works</a></li>
+        <li><a href="about.html" class="nav-link active" id="navAbout">About</a></li>
       </ul>
       <div class="nav-actions" id="aboutNavActions">
         <a href="../auth/login.html" class="btn btn-outline btn-sm">Login</a>
@@ -165,7 +166,7 @@
       </section>
 
       <!-- 4-Step Workflow -->
-      <h2 class="section-heading">How NepalPulse Works</h2>
+      <h2 class="section-heading" id="how-it-works" style="scroll-margin-top:84px;">How NepalPulse Works</h2>
       <p class="section-sub">Four transparent steps from verified community need to confirmed delivery.</p>
       <section class="workflow-grid" aria-label="Four-step workflow">
         <article class="card">
@@ -239,7 +240,7 @@
         <ul class="footer-links">
           <li><a href="index.html">Home</a></li>
           <li><a href="../requests/browse-requests.html">Browse Requests</a></li>
-          <li><a href="about.html">How It Works</a></li>
+          <li><a href="about.html#how-it-works">How It Works</a></li>
           <li><a href="about.html">About</a></li>
         </ul>
       </div>
@@ -263,9 +264,22 @@
       document.getElementById('mobileDrawer').classList.toggle('open');
     });
 
-    try {
-      const u = JSON.parse(localStorage.getItem('nepalpulse_current_user') || 'null');
-      if (u && u.email) {
+    function updateAboutActiveNav() {
+      const isHow = window.location.hash === '#how-it-works';
+      document.getElementById('navHowItWorks').classList.toggle('active', isHow);
+      document.getElementById('navAbout').classList.toggle('active', !isHow);
+    }
+    updateAboutActiveNav();
+    window.addEventListener('hashchange', updateAboutActiveNav);
+
+    (async function hydrateAboutNavbar() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const u = data && data.user;
+        if (!u || !u.email) return;
+
         const adminBtn = u.role === 'admin'
           ? '<a href="../admin/dashboard.html" class="btn btn-secondary btn-sm">Admin Console</a>'
           : '';
@@ -279,14 +293,14 @@
         document.getElementById('aboutNavActions').innerHTML = loggedInHtml;
         document.getElementById('aboutMobileActions').innerHTML = loggedInHtml;
         document.querySelectorAll('.logout-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', async () => {
             localStorage.removeItem('nepalpulse_current_user');
-            fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
             window.location.reload();
           });
         });
-      }
-    } catch (_) {}
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>

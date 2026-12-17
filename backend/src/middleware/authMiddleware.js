@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const { getJwtSecret } = require('../utils/jwtSecret');
 
 function protect(req, res, next) {
   const cookieToken = req.cookies && req.cookies.token;
@@ -11,7 +12,7 @@ function protect(req, res, next) {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev_secret_change_me');
+    const decoded = jwt.verify(token, getJwtSecret());
     req.user = decoded;
     return next();
   } catch (err) {

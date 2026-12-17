@@ -1,0 +1,485 @@
+/* ==========================================================================
+   NepalPulse — Unslop Unified Design System
+   Applied using unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   Direction: Grounded, civic, transparent.
+   Brand Palette: Crimson #dc2626 | Navy #0f172a | Slate #f8fafc | White #ffffff
+   ========================================================================== */
+
+:root {
+  /* Neutral ink ramp (quiet chrome) */
+  --np-bg: #f8fafc;
+  --np-surface: #ffffff;
+  --np-raised: #f1f5f9;
+  --np-hairline: rgba(15, 23, 42, 0.08);
+  --np-border: #e2e8f0;
+  --np-border-hover: #cbd5e1;
+
+  /* Three text roles */
+  --np-text: #0f172a;
+  --np-text-secondary: #475569;
+  --np-text-muted: #64748b;
+
+  /* Brand accent (used sparingly) */
+  --np-crimson: #dc2626;
+  --np-crimson-hover: #b91c1c;
+  --np-crimson-soft: #fef2f2;
+  --np-crimson-border: rgba(220, 38, 38, 0.22);
+
+  /* Semantic (toned inside palette) */
+  --np-success: #16a34a;
+  --np-warning: #b45309;
+
+  /* Radius scale (nested math: controls 8px, cards 12px, modals 16px) */
+  --np-radius-xs: 6px;
+  --np-radius-sm: 8px;
+  --np-radius-md: 12px;
+  --np-radius-lg: 16px;
+
+  /* Light theme depth (neutral, soft, small) */
+  --np-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --np-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --np-shadow-modal: 0 16px 40px rgba(15, 23, 42, 0.14);
+
+  /* Single motion curve (Unslop token) */
+  --np-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --np-dur-fast: 150ms;
+  --np-dur-med: 200ms;
+
+  /* Typography */
+  --np-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ==========================================================================
+   Pass 1 & 5: Spacing & Typography (weights 400–600, no negative body tracking)
+   ========================================================================== */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--np-font) !important;
+  color: var(--np-text);
+  background-color: var(--np-bg);
+  letter-spacing: 0 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4,
+.page-title,
+.hero-title,
+.section-heading {
+  color: var(--np-text);
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+}
+
+.hero h1 {
+  font-weight: 600 !important;
+  letter-spacing: -0.03em;
+}
+
+.brand-name {
+  font-weight: 600 !important;
+  letter-spacing: -0.015em;
+}
+
+/* Tabular numerals for metrics, counters, progress, and tables */
+.stat-value,
+.kpi-value,
+.stepper-value,
+.progress-label,
+.table td,
+table td,
+.badge {
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-value,
+.kpi-value {
+  font-weight: 600 !important;
+}
+
+/* Accessible keyboard focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--np-crimson);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Pass 2 & 6: Quiet Chrome Navbar (remove glassmorphism blur slop)
+   ========================================================================== */
+.navbar {
+  background: var(--np-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: 1px solid var(--np-hairline) !important;
+  box-shadow: none !important;
+}
+
+.nav-container,
+.container {
+  max-width: 1200px;
+}
+
+.brand-icon,
+.brand-badge {
+  border-radius: var(--np-radius-sm);
+}
+
+.nav-inner {
+  gap: 0.85rem !important;
+}
+
+.nav-links a,
+.nav-link {
+  color: var(--np-text-secondary);
+  font-weight: 500;
+  border-radius: var(--np-radius-xs);
+  white-space: nowrap;
+  padding-left: 0.55rem;
+  padding-right: 0.55rem;
+  font-size: 0.875rem;
+  transition: color var(--np-dur-fast) var(--np-ease), background-color var(--np-dur-fast) var(--np-ease);
+}
+
+.nav-links a:hover,
+.nav-link:hover {
+  color: var(--np-text);
+}
+
+.nav-links a.active,
+.nav-link.active {
+  color: var(--np-crimson);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Pass 2 & 7: Surfaces, Hairlines & Nested Radii (no double-ring or bounce)
+   ========================================================================== */
+.card,
+.stat-card,
+.stats-card,
+.request-card,
+.item-card,
+.donate-card,
+.summary-card,
+.kpi-card,
+.dispute-card,
+.table-responsive,
+.faq-item {
+  background-color: var(--np-surface);
+  border: 1px solid var(--np-hairline) !important;
+  border-radius: var(--np-radius-md) !important;
+  box-shadow: var(--np-shadow-sm) !important;
+}
+
+.request-card {
+  transition: border-color var(--np-dur-fast) var(--np-ease), box-shadow var(--np-dur-fast) var(--np-ease) !important;
+}
+
+.request-card:hover {
+  transform: none !important;
+  border-color: var(--np-border-hover) !important;
+  box-shadow: var(--np-shadow-md) !important;
+}
+
+.donate-card,
+.stats-card {
+  box-shadow: var(--np-shadow-md) !important;
+}
+
+/* Quiet hero context tag (remove shouty pill) */
+.hero-pill {
+  border-radius: var(--np-radius-xs) !important;
+  border: 1px solid var(--np-crimson-border) !important;
+  background-color: var(--np-crimson-soft) !important;
+  font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   Pass 7 & 9: Buttons & Motion (single radius, no transition-all)
+   ========================================================================== */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-outline,
+.btn-login,
+.btn-register,
+.btn-donate,
+.btn-reserve,
+.btn-submit,
+.btn-approve,
+.btn-reject,
+.btn-review {
+  font-family: var(--np-font);
+  font-weight: 500;
+  border-radius: var(--np-radius-sm) !important;
+  transition: color var(--np-dur-fast) var(--np-ease),
+              background-color var(--np-dur-fast) var(--np-ease),
+              border-color var(--np-dur-fast) var(--np-ease),
+              transform var(--np-dur-fast) var(--np-ease) !important;
+}
+
+.btn:active,
+.btn-primary:active,
+.btn-register:active,
+.btn-donate:active,
+.btn-reserve:active {
+  transform: scale(0.98);
+}
+
+.btn-sm {
+  border-radius: var(--np-radius-xs) !important;
+}
+
+.btn-login {
+  border-color: var(--np-border);
+  color: var(--np-text);
+  background-color: var(--np-surface);
+}
+
+.btn-login:hover {
+  background-color: var(--np-raised);
+  border-color: var(--np-border-hover);
+}
+
+.btn-register,
+.btn-primary {
+  background-color: var(--np-crimson);
+  border-color: var(--np-crimson);
+  color: var(--np-surface);
+}
+
+.btn-register:hover,
+.btn-primary:hover {
+  background-color: var(--np-crimson-hover);
+  border-color: var(--np-crimson-hover);
+}
+
+.filter-pills .pill,
+.pill {
+  border-radius: var(--np-radius-sm) !important;
+  font-weight: 500;
+  transition: color var(--np-dur-fast) var(--np-ease),
+              background-color var(--np-dur-fast) var(--np-ease),
+              border-color var(--np-dur-fast) var(--np-ease);
+}
+
+/* ==========================================================================
+   Forms & Controls — 8px radius, crisp borders, clean focus ring
+   ========================================================================== */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+select,
+textarea,
+.form-control,
+.search-input {
+  font-family: var(--np-font);
+  border-color: var(--np-border);
+  border-radius: var(--np-radius-sm) !important;
+  color: var(--np-text);
+  background-color: var(--np-surface);
+  transition: border-color var(--np-dur-fast) var(--np-ease),
+              box-shadow var(--np-dur-fast) var(--np-ease);
+}
+
+input[type="text"]:hover,
+input[type="email"]:hover,
+input[type="password"]:hover,
+input[type="number"]:hover,
+input[type="tel"]:hover,
+select:hover,
+textarea:hover,
+.form-control:hover,
+.search-input:hover {
+  border-color: var(--np-border-hover);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="tel"]:focus,
+select:focus,
+textarea:focus,
+.form-control:focus,
+.search-input:focus {
+  border-color: var(--np-crimson);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.10);
+  outline: none;
+}
+
+/* ==========================================================================
+   Tables — Sentence case headers (no uppercase tracked labels), clean rows
+   ========================================================================== */
+.table thead th,
+table thead th {
+  background-color: var(--np-bg) !important;
+  color: var(--np-text-muted) !important;
+  font-weight: 500 !important;
+  font-size: 0.8125rem !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  border-bottom: 1px solid var(--np-hairline) !important;
+}
+
+.table tbody td,
+table tbody td {
+  border-bottom: 1px solid var(--np-hairline);
+}
+
+.table tbody tr,
+table tbody tr {
+  transition: background-color var(--np-dur-fast) var(--np-ease);
+}
+
+.table tbody tr:hover,
+table tbody tr:hover {
+  background-color: var(--np-bg);
+}
+
+/* ==========================================================================
+   Modals — Clean dim scrim (remove backdrop blur), restrained shadow
+   ========================================================================== */
+.modal-overlay {
+  background: rgba(15, 23, 42, 0.45) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.modal-content {
+  border: 1px solid var(--np-hairline) !important;
+  border-radius: var(--np-radius-lg) !important;
+  box-shadow: var(--np-shadow-modal) !important;
+}
+
+/* ==========================================================================
+   Footer & Split-Screen Auth Canvas Preservation
+   ========================================================================== */
+.footer-bar {
+  background-color: var(--np-surface);
+  border-top: 1px solid var(--np-hairline);
+  color: var(--np-text-muted);
+}
+
+.site-footer {
+  background-color: var(--np-text);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.form-panel {
+  background-color: var(--np-surface);
+}
+
+/* Preserve white text on dark/crimson panels & mobile CTA buttons */
+.brand-panel h1,
+.brand-panel h2,
+.brand-panel h3,
+.sidebar h1,
+.sidebar h2,
+.sidebar h3 {
+  color: #ffffff !important;
+}
+
+.mobile-menu .btn-login {
+  padding: 8px 16px !important;
+  color: var(--np-text) !important;
+}
+
+.mobile-menu .btn-register {
+  padding: 8px 16px !important;
+  color: #ffffff !important;
+}
+
+.nav-actions {
+  flex-shrink: 0;
+}
+
+.nav-actions a,
+.nav-actions button {
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Apple HIG Web SaaS Foundations (dickwu/apple-design-skill)
+   Accessibility, 44px mobile touch targets, reduced motion, high contrast
+   ========================================================================== */
+.reserve-footnote,
+.brand-console,
+.brand-tagline {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.steps-bar {
+  flex-wrap: wrap;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+/* 44px minimum touch targets on mobile/tablet (HIG Accessibility) */
+@media (max-width: 768px) {
+  .mobile-toggle,
+  .sidebar-toggle,
+  .stepper-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-menu a,
+  .mobile-drawer a,
+  .mobile-menu .btn-login,
+  .mobile-menu .btn-register,
+  .mobile-drawer .btn,
+  .btn-primary,
+  .btn-secondary,
+  .btn-reserve,
+  .btn-submit {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .mobile-menu a,
+  .mobile-drawer-links a {
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* Respect user Reduced Motion preference (HIG Motion) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Respect user Increased Contrast preference (HIG Color & Accessibility) */
+@media (prefers-contrast: more) {
+  :root {
+    --np-hairline: rgba(15, 23, 42, 0.28);
+    --np-border: #94a3b8;
+    --np-text-muted: #475569;
+  }
+}

@@ -248,6 +248,10 @@
       }
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/public/css/nepalpulse.css" />
 </head>
 <body>
 
@@ -342,37 +346,22 @@
         const res = await fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify({ email, password })
         });
-        const data = await res.json();
-        if (res.ok && data.success) {
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success && data.user) {
           localStorage.setItem('nepalpulse_current_user', JSON.stringify(data.user));
           showMsg('Logged in! Redirecting...', true);
-          setTimeout(() => { window.location.href = '../home/index.html'; }, 700);
+          const target = data.user.role === 'admin' ? '../admin/dashboard.html' : '../home/index.html';
+          setTimeout(() => { window.location.href = target; }, 600);
           return;
         }
-        if (res.status === 401) {
-          showMsg(data.message || 'Invalid email or password.', false);
-          return;
-        }
-      } catch (_) {}
-
-      // Local demo fallback when PostgreSQL is not running
-      if (email === 'admin@nepalpulse.org' && password === 'admin1234') {
-        localStorage.setItem('nepalpulse_current_user', JSON.stringify({ fullName: 'Admin · Softwarica', email, role: 'admin' }));
-        showMsg('Admin logged in! Redirecting to Admin Dashboard...', true);
-        setTimeout(() => { window.location.href = '../admin/dashboard.html'; }, 700);
-        return;
-      }
-
-      const users = JSON.parse(localStorage.getItem('nepalpulse_users') || '[]');
-      const found = users.find(u => u.email === email && u.password === password);
-      if (found) {
-        localStorage.setItem('nepalpulse_current_user', JSON.stringify({ fullName: found.fullName, email: found.email, role: found.role || 'user' }));
-        showMsg('Logged in! Redirecting to Home...', true);
-        setTimeout(() => { window.location.href = '../home/index.html'; }, 700);
-      } else {
-        showMsg('Invalid email or password. Please check your credentials or register first.', false);
+        localStorage.removeItem('nepalpulse_current_user');
+        showMsg(data.message || 'Invalid email or password.', false);
+      } catch (_) {
+        localStorage.removeItem('nepalpulse_current_user');
+        showMsg('Unable to reach the authentication server. Please try again.', false);
       }
     });
   </script>
