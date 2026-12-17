@@ -367,12 +367,63 @@
     }
 
     /* Responsive */
+    .mobile-toggle {
+      display: none;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 18px;
+      line-height: 1;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 24px 18px;
+      border-top: 1px solid #e5e7eb;
+      background-color: #ffffff;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu a {
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      padding: 6px 0;
+    }
+
+    .mobile-menu a.active {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .mobile-menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
     @media (max-width: 960px) {
       .cards-grid {
         grid-template-columns: repeat(2, 1fr);
       }
-      .nav-links {
+      .nav-links,
+      .nav-actions {
         display: none;
+      }
+      .mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
     }
 
@@ -382,6 +433,10 @@
       }
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/public/css/nepalpulse.css" />
 </head>
 <body>
 
@@ -404,13 +459,24 @@
         <ul class="nav-links">
           <li><a href="../home/index.html">Home</a></li>
           <li><a href="browse-requests.html" class="active">Browse Requests</a></li>
-          <li><a href="../home/about.html">How It Works</a></li>
+          <li><a href="../home/about.html#how-it-works">How It Works</a></li>
           <li><a href="../home/about.html">About</a></li>
         </ul>
         <div class="nav-actions" id="browseNavActions">
           <a href="../auth/login.html" class="btn-login">Login</a>
           <a href="../auth/register.html" class="btn-register">Register</a>
         </div>
+        <button type="button" class="mobile-toggle" id="browseMobileToggle" aria-label="Toggle navigation menu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="browseMobileMenu">
+      <a href="../home/index.html">Home</a>
+      <a href="browse-requests.html" class="active">Browse Requests</a>
+      <a href="../home/about.html#how-it-works">How It Works</a>
+      <a href="../home/about.html">About</a>
+      <div class="mobile-menu-actions" id="browseMobileActions">
+        <a href="../auth/login.html" class="btn-login">Login</a>
+        <a href="../auth/register.html" class="btn-register">Register</a>
       </div>
     </div>
   </header>
@@ -466,7 +532,7 @@
             <div class="progress-fill" style="width: 65%;"></div>
           </div>
           <div class="progress-stats">26 of 40 fulfilled &middot; 14 available</div>
-          <a href="request-details.html" class="btn-donate">Donate Items</a>
+          <a href="request-details.html?id=1" class="btn-donate">Donate Items</a>
         </div>
       </article>
 
@@ -487,7 +553,7 @@
             <div class="progress-fill" style="width: 40%;"></div>
           </div>
           <div class="progress-stats">48 of 120 fulfilled &middot; 72 available</div>
-          <a href="request-details.html" class="btn-donate">Donate Items</a>
+          <a href="request-details.html?id=2" class="btn-donate">Donate Items</a>
         </div>
       </article>
 
@@ -508,7 +574,7 @@
             <div class="progress-fill" style="width: 80%;"></div>
           </div>
           <div class="progress-stats">48 of 60 fulfilled &middot; 12 available</div>
-          <a href="request-details.html" class="btn-donate">Donate Items</a>
+          <a href="request-details.html?id=3" class="btn-donate">Donate Items</a>
         </div>
       </article>
 
@@ -529,7 +595,7 @@
             <div class="progress-fill" style="width: 24.7%;"></div>
           </div>
           <div class="progress-stats">21 of 85 fulfilled &middot; 64 available</div>
-          <a href="request-details.html" class="btn-donate">Donate Items</a>
+          <a href="request-details.html?id=4" class="btn-donate">Donate Items</a>
         </div>
       </article>
 
@@ -550,7 +616,7 @@
             <div class="progress-fill" style="width: 56%;"></div>
           </div>
           <div class="progress-stats">28 of 50 fulfilled &middot; 22 available</div>
-          <a href="request-details.html" class="btn-donate">Donate Items</a>
+          <a href="request-details.html?id=5" class="btn-donate">Donate Items</a>
         </div>
       </article>
 
@@ -571,7 +637,7 @@
             <div class="progress-fill" style="width: 10%;"></div>
           </div>
           <div class="progress-stats">3 of 30 fulfilled &middot; 27 available</div>
-          <a href="request-details.html" class="btn-donate">Donate Items</a>
+          <a href="request-details.html?id=6" class="btn-donate">Donate Items</a>
         </div>
       </article>
 
@@ -605,23 +671,44 @@
         filterCards();
       });
     });
-    try {
-      const u = JSON.parse(localStorage.getItem('nepalpulse_current_user') || 'null');
-      if (u && u.email) {
+    const browseMobileToggle = document.getElementById('browseMobileToggle');
+    const browseMobileMenu = document.getElementById('browseMobileMenu');
+    if (browseMobileToggle && browseMobileMenu) {
+      browseMobileToggle.addEventListener('click', () => {
+        const isOpen = browseMobileMenu.classList.toggle('open');
+        browseMobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+
+    (async function hydrateBrowseNavbar() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const u = data && data.user;
+        if (!u || !u.email) return;
+
         const actions = document.getElementById('browseNavActions');
+        const mobileActions = document.getElementById('browseMobileActions');
+        const displayName = u.full_name || u.fullName || u.email;
         const adminBtn = u.role === 'admin' ? '<a href="../admin/dashboard.html" class="btn-login">Admin</a>' : '';
-        actions.innerHTML = `
+        const authHtml = `
           <a href="my-donations.html" class="btn-login">My Donations</a>
-          <a href="../user/profile.html" class="btn-login">${u.fullName || u.email}</a>
+          <a href="../user/profile.html" class="btn-login">${displayName}</a>
           ${adminBtn}
-          <button type="button" id="browseLogoutBtn" class="btn-register" style="cursor:pointer;">Log Out</button>
+          <button type="button" class="btn-register browse-logout-btn" style="cursor:pointer;">Log Out</button>
         `;
-        document.getElementById('browseLogoutBtn').addEventListener('click', () => {
-          localStorage.removeItem('nepalpulse_current_user');
-          window.location.reload();
+        actions.innerHTML = authHtml;
+        if (mobileActions) mobileActions.innerHTML = authHtml;
+        document.querySelectorAll('.browse-logout-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            localStorage.removeItem('nepalpulse_current_user');
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+            window.location.reload();
+          });
         });
-      }
-    } catch (_) {}
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>

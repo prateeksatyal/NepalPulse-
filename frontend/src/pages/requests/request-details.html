@@ -540,15 +540,70 @@
     }
 
     /* Responsive */
+    .mobile-toggle {
+      display: none;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 18px;
+      line-height: 1;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 24px 18px;
+      border-top: 1px solid #e5e7eb;
+      background-color: #ffffff;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+    }
+
+    .mobile-menu a {
+      font-size: 14px;
+      font-weight: 500;
+      color: #374151;
+      padding: 6px 0;
+    }
+
+    .mobile-menu a.active {
+      color: #dc2626;
+      font-weight: 600;
+    }
+
+    .mobile-menu-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
     @media (max-width: 900px) {
       .content-grid {
         grid-template-columns: 1fr;
       }
-      .nav-links {
+      .nav-links,
+      .nav-actions {
         display: none;
+      }
+      .mobile-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
     }
   </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/public/css/nepalpulse.css" />
 </head>
 <body>
 
@@ -571,13 +626,24 @@
         <ul class="nav-links">
           <li><a href="../home/index.html">Home</a></li>
           <li><a href="browse-requests.html" class="active">Browse Requests</a></li>
-          <li><a href="../home/about.html">How It Works</a></li>
+          <li><a href="../home/about.html#how-it-works">How It Works</a></li>
           <li><a href="../home/about.html">About</a></li>
         </ul>
         <div class="nav-actions" id="detailsNavActions">
           <a href="../auth/login.html" class="btn-login">Login</a>
           <a href="../auth/register.html" class="btn-register">Register</a>
         </div>
+        <button type="button" class="mobile-toggle" id="detailsMobileToggle" aria-label="Toggle navigation menu" aria-expanded="false">&#9776;</button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="detailsMobileMenu">
+      <a href="../home/index.html">Home</a>
+      <a href="browse-requests.html" class="active">Browse Requests</a>
+      <a href="../home/about.html#how-it-works">How It Works</a>
+      <a href="../home/about.html">About</a>
+      <div class="mobile-menu-actions" id="detailsMobileActions">
+        <a href="../auth/login.html" class="btn-login">Login</a>
+        <a href="../auth/register.html" class="btn-register">Register</a>
       </div>
     </div>
   </header>
@@ -788,7 +854,138 @@
   </main>
 
   <script>
-    const limits = [14, 3, 15];
+    const staticRequests = {
+      '1': {
+        title: 'Winter Blanket Drive',
+        location: 'Kathmandu',
+        requester: 'Sita Sharma',
+        posted: '2 days ago',
+        description: 'Warm woolens for 40 families affected by the cold wave in the valley. Each blanket should be clean and in usable condition. Drop-off can be arranged within the valley.',
+        items: [
+          { name: 'Winter blankets (woolen)', shortName: 'Winter blankets', requested: 40, reserved: 8, fulfilled: 18, available: 14, initial: 2 },
+          { name: 'Baby blankets', shortName: 'Baby blankets', requested: 15, reserved: 3, fulfilled: 9, available: 3, initial: 1 },
+          { name: 'Bed sheets (single)', shortName: 'Bed sheets', requested: 20, reserved: 0, fulfilled: 5, available: 15, initial: 0 }
+        ]
+      },
+      '2': {
+        title: 'School Stationery Sets',
+        location: 'Lalitpur',
+        requester: 'Gita K.C.',
+        posted: '1 day ago',
+        description: 'Notebooks, pens, geometry boxes, and school supplies for 120 community school students in Lalitpur.',
+        items: [
+          { name: 'Stationery sets (notebook & pen)', shortName: 'Stationery sets', requested: 120, reserved: 20, fulfilled: 48, available: 52, initial: 2 },
+          { name: 'School backpacks', shortName: 'School backpacks', requested: 30, reserved: 4, fulfilled: 6, available: 20, initial: 1 }
+        ]
+      },
+      '3': {
+        title: 'Rice & Lentils',
+        location: 'Pokhara',
+        requester: 'Hari Bahadur',
+        posted: '5 hours ago',
+        description: 'Dry staple rations (60 kg rice & lentils) for flood-affected households in Ward 6, Pokhara.',
+        items: [
+          { name: 'Rice & lentils (kg)', shortName: 'Rice & lentils', requested: 60, reserved: 0, fulfilled: 48, available: 12, initial: 2 }
+        ]
+      },
+      '4': {
+        title: 'Warm Clothes Collection',
+        location: 'Bhaktapur',
+        requester: 'Ramita Shrestha',
+        posted: '3 days ago',
+        description: 'Clean winter jackets, sweaters, and warm layers for elderly residents and children in Bhaktapur.',
+        items: [
+          { name: 'Warm clothes (jackets & sweaters)', shortName: 'Warm clothes', requested: 85, reserved: 10, fulfilled: 21, available: 54, initial: 2 }
+        ]
+      },
+      '5': {
+        title: 'Hygiene Kits',
+        location: 'Chitwan',
+        requester: 'Bikram Thapa',
+        posted: '2 days ago',
+        description: 'Family hygiene kits containing soap, toothbrushes, sanitary pads, and clean towels for flood-relief camps.',
+        items: [
+          { name: 'Hygiene kits (family pack)', shortName: 'Hygiene kits', requested: 50, reserved: 5, fulfilled: 28, available: 17, initial: 1 }
+        ]
+      },
+      '6': {
+        title: 'Bedding Sets',
+        location: 'Butwal',
+        requester: 'Nirmala Gurung',
+        posted: '4 days ago',
+        description: 'Complete single bedding sets (mattress pad, pillow, and cover) for temporary community shelter beds.',
+        items: [
+          { name: 'Bedding sets (complete)', shortName: 'Bedding sets', requested: 30, reserved: 0, fulfilled: 3, available: 27, initial: 1 }
+        ]
+      }
+    };
+
+    (function initRequestDetails() {
+    const rawReqId = new URLSearchParams(window.location.search).get('id');
+    const currentReq = rawReqId && staticRequests[rawReqId] ? staticRequests[rawReqId] : null;
+    if (!currentReq) {
+      document.title = 'Request Not Found — NepalPulse';
+      const mainEl = document.querySelector('main.main-container');
+      mainEl.innerHTML = `
+        <a href="browse-requests.html" class="back-link">&larr; Back to Browse Requests</a>
+        <section style="background:#ffffff;border:1px solid #e5e7eb;border-radius:14px;padding:40px 28px;text-align:center;max-width:600px;margin:24px auto;">
+          <h1 style="font-size:24px;font-weight:700;color:#0f172a;margin-bottom:10px;">Request Not Found</h1>
+          <p style="font-size:14px;color:#64748b;margin-bottom:22px;">We could not find a donation request matching that ID. It may have been removed or the link is invalid.</p>
+          <a href="browse-requests.html" class="btn-register" style="display:inline-block;padding:10px 24px;text-decoration:none;">Browse Active Requests</a>
+        </section>
+      `;
+      return;
+    }
+
+    document.title = `${currentReq.title} — Request Details — NepalPulse`;
+    document.querySelector('.title-row h1').textContent = currentReq.title;
+    document.querySelector('.meta-row span').textContent = `${currentReq.location} · Requested by ${currentReq.requester} · Posted ${currentReq.posted}`;
+    document.querySelector('.request-description').textContent = currentReq.description;
+
+    const itemsListEl = document.querySelector('.items-list');
+    const donateItemsEl = document.querySelector('.donate-items');
+
+    itemsListEl.innerHTML = currentReq.items.map(it => {
+      const pct = Math.round((it.fulfilled / it.requested) * 100);
+      return `
+        <div class="item-card">
+          <div class="item-card-top">
+            <div>
+              <div class="item-title">${it.name}</div>
+              <div class="item-meta">Requested ${it.requested} &middot; Reserved ${it.reserved} &middot; Fulfilled ${it.fulfilled}</div>
+              <span class="available-badge">${it.available} available</span>
+            </div>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" aria-label="Decrease ${it.shortName} quantity">&minus;</button>
+              <div class="stepper-value">${it.initial}</div>
+              <button type="button" class="stepper-btn" aria-label="Increase ${it.shortName} quantity">+</button>
+            </div>
+          </div>
+          <div class="item-progress-row">
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${pct}%;"></div>
+            </div>
+            <span class="progress-label">${it.fulfilled}/${it.requested} fulfilled</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    donateItemsEl.innerHTML = currentReq.items.map(it => `
+      <div class="donate-item-row">
+        <div>
+          <div class="donate-item-name">${it.shortName}</div>
+          <div class="donate-item-avail">${it.available} available</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="stepper-btn" aria-label="Decrease ${it.shortName}">&minus;</button>
+          <div class="stepper-value">${it.initial}</div>
+          <button type="button" class="stepper-btn" aria-label="Increase ${it.shortName}">+</button>
+        </div>
+      </div>
+    `).join('');
+
+    const limits = currentReq.items.map(it => it.available);
     const leftSteppers = document.querySelectorAll('.items-list .stepper');
     const rightSteppers = document.querySelectorAll('.donate-items .stepper');
 
@@ -820,25 +1017,47 @@
       }
       box.style.backgroundColor = '#f0fdf4';
       box.style.color = '#15803d';
-      box.textContent = `Reserved ${total} item(s) for 3 days! View your commitment in My Donations.`;
+      box.textContent = `UI Preview Only: Selected ${total} item(s) for ${currentReq.title}. No actual donation reservation is recorded yet.`;
     });
-    try {
-      const u = JSON.parse(localStorage.getItem('nepalpulse_current_user') || 'null');
-      if (u && u.email) {
+    })();
+    const detailsMobileToggle = document.getElementById('detailsMobileToggle');
+    const detailsMobileMenu = document.getElementById('detailsMobileMenu');
+    if (detailsMobileToggle && detailsMobileMenu) {
+      detailsMobileToggle.addEventListener('click', () => {
+        const isOpen = detailsMobileMenu.classList.toggle('open');
+        detailsMobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
+
+    (async function hydrateDetailsNavbar() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const u = data && data.user;
+        if (!u || !u.email) return;
+
         const actions = document.getElementById('detailsNavActions');
+        const mobileActions = document.getElementById('detailsMobileActions');
+        const displayName = u.full_name || u.fullName || u.email;
         const adminBtn = u.role === 'admin' ? '<a href="../admin/dashboard.html" class="btn-login">Admin</a>' : '';
-        actions.innerHTML = `
+        const authHtml = `
           <a href="my-donations.html" class="btn-login">My Donations</a>
-          <a href="../user/profile.html" class="btn-login">${u.fullName || u.email}</a>
+          <a href="../user/profile.html" class="btn-login">${displayName}</a>
           ${adminBtn}
-          <button type="button" id="detailsLogoutBtn" class="btn-register" style="cursor:pointer;">Log Out</button>
+          <button type="button" class="btn-register details-logout-btn" style="cursor:pointer;">Log Out</button>
         `;
-        document.getElementById('detailsLogoutBtn').addEventListener('click', () => {
-          localStorage.removeItem('nepalpulse_current_user');
-          window.location.reload();
+        if (actions) actions.innerHTML = authHtml;
+        if (mobileActions) mobileActions.innerHTML = authHtml;
+        document.querySelectorAll('.details-logout-btn').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            localStorage.removeItem('nepalpulse_current_user');
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
+            window.location.reload();
+          });
         });
-      }
-    } catch (_) {}
+      } catch (_) {}
+    })();
   </script>
 </body>
 </html>
