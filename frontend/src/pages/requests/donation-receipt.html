@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Donation Receipt &amp; Dispatch — NepalPulse</title>
+  <script src="/public/js/authGuard.js" data-role="user"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -83,6 +84,7 @@
     }
     @media (max-width: 640px) { .container { padding: 0 1rem; } }
   </style>
+  <link rel="stylesheet" href="/public/css/nepalpulse.css" />
 </head>
 <body>
 
@@ -100,7 +102,7 @@
       <ul class="nav-links">
         <li><a href="../home/index.html" class="nav-link">Home</a></li>
         <li><a href="browse-requests.html" class="nav-link">Browse Requests</a></li>
-        <li><a href="../home/about.html" class="nav-link">How It Works</a></li>
+        <li><a href="../home/about.html#how-it-works" class="nav-link">How It Works</a></li>
         <li><a href="../home/about.html" class="nav-link">About</a></li>
       </ul>
       <div class="nav-actions">
@@ -108,6 +110,7 @@
         <a href="my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
         <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
         <a href="../admin/dashboard.html" class="btn btn-secondary btn-sm admin-only-link" style="display:none;">Admin Console</a>
+        <button type="button" class="btn btn-primary btn-sm np-logout-btn">Log Out</button>
       </div>
       <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
@@ -124,6 +127,7 @@
         <a href="my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
         <a href="../user/profile.html" class="btn btn-outline btn-sm">Profile</a>
         <a href="../admin/dashboard.html" class="btn btn-secondary btn-sm admin-only-link" style="display:none;">Admin Console</a>
+        <button type="button" class="btn btn-primary btn-sm np-logout-btn">Log Out</button>
       </div>
     </div>
   </header>
@@ -240,7 +244,7 @@
         <ul class="footer-links">
           <li><a href="../home/index.html">Home</a></li>
           <li><a href="browse-requests.html">Browse Requests</a></li>
-          <li><a href="../home/about.html">How It Works</a></li>
+          <li><a href="../home/about.html#how-it-works">How It Works</a></li>
           <li><a href="../home/about.html">About</a></li>
         </ul>
       </div>
