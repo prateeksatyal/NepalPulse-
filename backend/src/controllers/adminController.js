@@ -1,5 +1,8 @@
+const fs = require('fs');
+const path = require('path');
 const { query } = require('../config/db');
 const { logAction } = require('../utils/auditLogger');
+const { uploadDir } = require('../middleware/uploadMiddleware');
 
 async function getPendingRequests(req, res, next) {
   try {
@@ -90,4 +93,37 @@ async function rejectRequest(req, res, next) {
   }
 }
 
-module.exports = { getPendingRequests, approveRequest, rejectRequest };
+async function getEvidenceFile(req, res, next) {
+  try {
+    const evidenceId = Number(req.params.id);
+    if (!Number.isInteger(evidenceId) || evidenceId <= 0) {
+      return res.status(400).json({ success: false, message: 'Invalid evidence ID.' });
+    }
+
+    const result = await query(
+      `SELECT id, file_name, file_path, mime_type FROM request_evidence WHERE id = $1`,
+      [evidenceId]
+    );
+    const evidence = result.rows[0];
+    if (!evidence) {
+      return res.status(404).json({ success: false, message: 'Evidence file not found.' });
+    }
+
+    const resolvedUploadRoot = path.resolve(uploadDir);
+    const resolvedFilePath = path.resolve(evidence.file_path);
+    const relative = path.relative(resolvedUploadRoot, resolvedFilePath);
+    if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) {
+      return res.status(403).json({ success: false, message: 'Access denied: invalid file path.' });
+    }
+
+    if (!fs.existsSync(resolvedFilePath)) {
+      return res.status(404).json({ success: false, message: 'Evidence file missing from storage.' });
+    }
+
+    return res.sendFile(resolvedFilePath);
+  } catch (err) {
+    return next(err);
+  }
+}
+
+module.exports = { getPendingRequests, approveRequest, rejectRequest, getEvidenceFile };
