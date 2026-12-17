@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard — NepalPulse</title>
+  <script src="/public/js/authGuard.js" data-role="admin"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/public/css/nepalpulse.css" />
   <style>
     *, *::before, *::after {
       box-sizing: border-box;
@@ -12,12 +17,10 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background-color: #ffffff;
-      color: #111827;
       min-height: 100vh;
       display: flex;
-      -webkit-font-smoothing: antialiased;
+      background-color: var(--np-bg);
+      color: var(--np-text);
     }
 
     a {
@@ -25,29 +28,36 @@
       color: inherit;
     }
 
-    /* Sidebar */
+    /* Dark Left Sidebar */
     .sidebar {
-      width: 230px;
-      background-color: #0b1120;
+      width: 248px;
+      background-color: #0f172a;
       color: #cbd5e1;
       display: flex;
       flex-direction: column;
-      padding: 22px 14px;
+      padding: 20px 14px;
       flex-shrink: 0;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 24px;
     }
 
     .sidebar-brand {
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 0 8px 24px;
     }
 
     .brand-icon {
       width: 34px;
       height: 34px;
       background-color: #dc2626;
-      border-radius: 9px;
+      border-radius: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -62,9 +72,9 @@
 
     .brand-name {
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 600;
       color: #ffffff;
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
     .brand-name span {
@@ -72,15 +82,37 @@
     }
 
     .brand-console {
-      font-size: 10px;
+      font-size: 12px;
       color: #94a3b8;
+    }
+
+    .sidebar-close-btn {
+      display: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .sidebar-section-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #64748b;
+      padding: 0 12px 8px;
     }
 
     .sidebar-nav {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       flex: 1;
     }
 
@@ -88,12 +120,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 13px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 14px;
       font-weight: 500;
-      color: #94a3b8;
-      transition: background-color 0.15s ease, color 0.15s ease;
+      color: #cbd5e1;
+      transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .sidebar-link:hover {
@@ -104,7 +136,12 @@
     .sidebar-link.active {
       background-color: #dc2626;
       color: #ffffff;
-      font-weight: 600;
+    }
+
+    .sidebar-link.disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
     }
 
     .link-left {
@@ -113,219 +150,354 @@
       gap: 10px;
     }
 
+    .nav-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
     .nav-badge {
-      min-width: 20px;
+      background-color: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 600;
+      min-width: 22px;
       height: 20px;
       padding: 0 6px;
-      border-radius: 9999px;
-      background-color: #dc2626;
-      color: #ffffff;
-      font-size: 11px;
-      font-weight: 700;
+      border-radius: 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      font-variant-numeric: tabular-nums;
     }
 
     .sidebar-footer {
-      border-top: 1px solid #1e293b;
-      padding: 14px 8px 0;
-      font-size: 12px;
-      color: #e2e8f0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 16px;
+      margin-top: 16px;
       display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Main Content */
-    .main-content {
-      flex: 1;
-      padding: 30px 36px 56px;
-      max-width: 1180px;
-    }
-
-    .top-bar {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .top-bar h1 {
-      font-size: 26px;
-      font-weight: 700;
-      color: #111827;
-      letter-spacing: -0.02em;
-    }
-
-    .top-date {
-      font-size: 12.5px;
-      color: #6b7280;
-      margin-top: 3px;
-    }
-
-    .overdue-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #dc2626;
-      background-color: #fee2e2;
-      border-radius: 9999px;
-    }
-
-    .overdue-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
-      background-color: #dc2626;
-    }
-
-    /* Stat Cards */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      margin-bottom: 32px;
-    }
-
-    .stat-card {
-      background-color: #ffffff;
-      border: 1px solid #f1f5f9;
-      border-radius: 14px;
-      padding: 18px 20px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
-    }
-
-    .stat-label {
-      font-size: 11.5px;
-      color: #6b7280;
-      margin-bottom: 8px;
-    }
-
-    .stat-num {
-      font-size: 24px;
-      font-weight: 800;
-    }
-
-    .num-amber { color: #b45309; }
-    .num-blue { color: #2563eb; }
-    .num-red { color: #dc2626; }
-
-    /* Section Headings */
-    .section-block {
-      margin-bottom: 32px;
-    }
-
-    .section-title-row {
-      display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 10px;
     }
 
-    .section-title {
-      font-size: 17px;
-      font-weight: 700;
-      color: #111827;
+    .sidebar-user {
+      padding: 0 8px;
     }
 
-    .internal-pill {
-      padding: 3px 10px;
-      font-size: 10.5px;
+    .sidebar-user-name {
+      font-size: 13px;
       font-weight: 600;
-      color: #4b5563;
-      background-color: #f3f4f6;
-      border-radius: 9999px;
+      color: #f8fafc;
+      line-height: 1.3;
     }
 
-    .section-sub {
+    .sidebar-user-email {
       font-size: 12px;
-      color: #6b7280;
-      margin-top: 3px;
+      color: #94a3b8;
+      word-break: break-all;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 90;
+    }
+
+    .sidebar-backdrop.open {
+      display: block;
+    }
+
+    /* Main Content Area */
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 36px 56px;
+      max-width: 1280px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--np-hairline);
+    }
+
+    .top-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .top-bar h1 {
+      font-size: 24px;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .top-subtitle {
+      font-size: 14px;
+      color: var(--np-text-muted);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .admin-profile-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px 6px 6px;
+      background: var(--np-surface);
+      border: 1px solid var(--np-hairline);
+      border-radius: 10px;
+    }
+
+    .admin-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .admin-chip-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .admin-chip-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--np-text);
+    }
+
+    .admin-chip-role {
+      font-size: 12px;
+      color: var(--np-text-muted);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--np-text);
+      background-color: var(--np-surface);
+      border: 1px solid var(--np-border);
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Summary Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--np-text-muted);
+    }
+
+    .stat-num {
+      font-size: 28px;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--np-text);
+    }
+
+    .stat-meta {
+      font-size: 12px;
+      color: var(--np-text-muted);
+    }
+
+    .num-amber { color: #b45309; }
+    .num-green { color: #15803d; }
+    .num-crimson { color: #dc2626; }
+
+    /* Sections */
+    .section-block {
+      margin-bottom: 28px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       margin-bottom: 14px;
     }
 
-    /* Tables */
+    .section-title {
+      font-size: 16px;
+      line-height: 1.3;
+    }
+
+    .section-sub {
+      font-size: 13px;
+      color: var(--np-text-muted);
+      margin-top: 2px;
+    }
+
+    .section-link {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--np-crimson);
+    }
+
+    .section-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Table */
     .table-wrap {
-      width: 100%;
       overflow-x: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-    }
-
-    thead tr {
-      background-color: #f8fafc;
-    }
-
-    th {
       text-align: left;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #6b7280;
-      padding: 11px 16px;
     }
 
-    th:first-child { border-radius: 10px 0 0 10px; }
-    th:last-child { border-radius: 0 10px 10px 0; }
+    thead th {
+      padding: 12px 16px;
+      white-space: nowrap;
+    }
 
-    td {
-      padding: 15px 16px;
-      font-size: 12.5px;
-      color: #374151;
-      border-bottom: 1px solid #f1f5f9;
+    tbody td {
+      padding: 14px 16px;
+      font-size: 14px;
+      color: var(--np-text-secondary);
       vertical-align: middle;
     }
 
-    .cell-strong {
-      font-weight: 700;
-      color: #111827;
+    tbody tr:last-child td {
+      border-bottom: none;
     }
 
-    .evidence-pill {
-      display: inline-block;
-      padding: 3px 10px;
-      font-size: 11px;
+    .cell-strong {
       font-weight: 600;
-      color: #2563eb;
-      background-color: #eff6ff;
-      border-radius: 9999px;
+      color: var(--np-text);
+    }
+
+    .cell-sub {
+      font-size: 12px;
+      color: var(--np-text-muted);
+      margin-top: 2px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid transparent;
+    }
+
+    .status-pending {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+
+    .status-approved {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .status-rejected {
+      background: #fef2f2;
+      color: #dc2626;
+      border-color: #fecaca;
+    }
+
+    .evidence-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .evidence-link {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+    }
+
+    .evidence-link:hover {
+      background: #dbeafe;
     }
 
     .action-btns {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
     }
 
     .btn-approve {
-      padding: 6px 14px;
-      font-size: 11.5px;
-      font-weight: 600;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
       color: #ffffff;
-      background-color: #16a34a;
-      border: 1px solid #16a34a;
-      border-radius: 7px;
+      background-color: #15803d;
+      border: 1px solid #15803d;
       cursor: pointer;
     }
 
     .btn-approve:hover {
-      background-color: #15803d;
+      background-color: #166534;
     }
 
     .btn-reject {
-      padding: 6px 14px;
-      font-size: 11.5px;
-      font-weight: 600;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
       color: #dc2626;
       background-color: #ffffff;
-      border: 1px solid #dc2626;
-      border-radius: 7px;
+      border: 1px solid #fecaca;
       cursor: pointer;
     }
 
@@ -333,212 +505,359 @@
       background-color: #fef2f2;
     }
 
-    .failed-red {
-      color: #dc2626;
-      font-weight: 600;
+    /* Two-column lower grid */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
 
-    .reliability-cell {
+    .panel-card {
+      padding: 20px;
+    }
+
+    .category-list {
       display: flex;
-      align-items: center;
-      gap: 14px;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
     }
 
-    .rel-track {
-      width: 140px;
+    .cat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cat-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .cat-name {
+      font-weight: 500;
+      color: var(--np-text);
+      text-transform: capitalize;
+    }
+
+    .cat-count {
+      color: var(--np-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cat-track {
       height: 6px;
-      background-color: #e5e7eb;
+      background: var(--np-raised);
       border-radius: 9999px;
       overflow: hidden;
     }
 
-    .rel-fill-green {
+    .cat-fill {
       height: 100%;
-      background-color: #16a34a;
+      background: var(--np-crimson);
       border-radius: 9999px;
     }
 
-    .rel-fill-red {
-      height: 100%;
-      background-color: #dc2626;
-      border-radius: 9999px;
-    }
-
-    .rel-pct {
-      font-size: 12px;
-      font-weight: 700;
-      color: #111827;
-    }
-
-    /* Recent Disputes */
-    .dispute-card {
-      margin-top: 12px;
-      background-color: #ffffff;
-      border: 1px solid #f1f5f9;
-      border-radius: 14px;
-      padding: 20px 24px;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    .activity-list {
+      list-style: none;
       display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .activity-item {
+      padding: 10px 12px;
+      background: var(--np-bg);
+      border: 1px solid var(--np-hairline);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .activity-time {
+      font-size: 12px;
+      color: var(--np-text-muted);
+      margin-top: 3px;
+    }
+
+    .state-box {
+      padding: 28px 20px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--np-text-muted);
+    }
+
+    .state-error {
+      color: #dc2626;
+      background: #fef2f2;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .state-success {
+      color: #15803d;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    /* Rejection Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
     }
 
-    .dispute-badge {
-      display: inline-block;
-      padding: 4px 12px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #b45309;
-      background-color: #fef3c7;
-      border-radius: 9999px;
-      margin-bottom: 8px;
+    .modal-overlay.open {
+      display: flex;
     }
 
-    .dispute-meta {
-      font-size: 12.5px;
-      color: #4b5563;
+    .modal-content {
+      width: 100%;
+      max-width: 460px;
+      background: var(--np-surface);
+      padding: 24px;
     }
 
-    .btn-review {
-      padding: 9px 22px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #ffffff;
-      background-color: #0f172a;
-      border: none;
-      border-radius: 9px;
-      cursor: pointer;
-      white-space: nowrap;
+    .modal-title {
+      font-size: 17px;
+      margin-bottom: 6px;
     }
 
-    .btn-review:hover {
-      background-color: #1e293b;
+    .modal-desc {
+      font-size: 13px;
+      color: var(--np-text-muted);
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 980px) {
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
       .stats-grid {
         grid-template-columns: repeat(2, 1fr);
       }
-      .sidebar {
-        display: none;
+      .lower-grid {
+        grid-template-columns: 1fr;
       }
     }
 
-    @media (max-width: 600px) {
-      .stats-grid {
-        grid-template-columns: 1fr;
+    @media (max-width: 980px) {
+      .sidebar {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 100;
+        width: 260px;
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.25);
       }
-      .dispute-card {
+      .sidebar.open {
+        display: flex;
+      }
+      .sidebar-close-btn {
+        display: inline-flex;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .main-content {
+        padding: 20px 18px 40px;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .top-bar {
         flex-direction: column;
         align-items: flex-start;
+      }
+      .top-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
 
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
   <!-- Dark Left Sidebar -->
-  <aside class="sidebar">
-    <div class="sidebar-brand">
-      <div class="brand-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-        </svg>
+  <aside class="sidebar" id="adminSidebar" aria-label="Admin navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Nepal<span>Pulse</span></div>
+          <div class="brand-console">Admin Console</div>
+        </div>
       </div>
-      <div>
-        <div class="brand-name">Nepal<span>Pulse</span></div>
-        <div class="brand-console">Admin Console</div>
-      </div>
+      <button type="button" class="sidebar-close-btn" id="adminSidebarClose" aria-label="Close admin menu">&times;</button>
     </div>
 
+    <div class="sidebar-section-label">Operations</div>
     <ul class="sidebar-nav">
       <li>
         <a href="dashboard.html" class="sidebar-link active">
-          <span class="link-left"><span>&#128202;</span> Dashboard</span>
+          <span class="link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Dashboard
+          </span>
         </a>
       </li>
       <li>
         <a href="verifications.html" class="sidebar-link">
-          <span class="link-left"><span>&#8987;</span> Pending Requests</span>
-          <span class="nav-badge">3</span>
+          <span class="link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Pending Requests
+          </span>
+          <span class="nav-badge" id="sidebarPendingBadge">0</span>
         </a>
       </li>
       <li>
         <a href="../requests/browse-requests.html" class="sidebar-link">
-          <span class="link-left"><span>&#128203;</span> All Requests</span>
+          <span class="link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+            All Requests
+          </span>
         </a>
       </li>
       <li>
-        <a href="../requests/my-donations.html" class="sidebar-link">
-          <span class="link-left"><span>&#127873;</span> Donations</span>
-        </a>
+        <span class="sidebar-link disabled" aria-disabled="true" title="Currently unavailable">
+          <span class="link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/></svg>
+            Donations
+          </span>
+        </span>
       </li>
       <li>
         <a href="disputes.html" class="sidebar-link">
-          <span class="link-left"><span>&#9888;&#65039;</span> Disputes</span>
-          <span class="nav-badge">2</span>
+          <span class="link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Disputes
+          </span>
         </a>
       </li>
       <li>
-        <a href="#" class="sidebar-link">
-          <span class="link-left"><span>&#128101;</span> Users</span>
-        </a>
+        <span class="sidebar-link disabled" aria-disabled="true" title="Currently unavailable">
+          <span class="link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+            Users
+          </span>
+        </span>
       </li>
       <li>
-        <a href="#" class="sidebar-link">
-          <span class="link-left"><span>&#128200;</span> Reliability</span>
-        </a>
+        <span class="sidebar-link disabled" aria-disabled="true" title="Currently unavailable">
+          <span class="link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Reliability
+          </span>
+        </span>
       </li>
       <li>
-        <a href="#" class="sidebar-link">
-          <span class="link-left"><span>&#9881;&#65039;</span> Settings</span>
-        </a>
+        <span class="sidebar-link disabled" aria-disabled="true" title="Currently unavailable">
+          <span class="link-left">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Settings
+          </span>
+        </span>
       </li>
     </ul>
 
     <div class="sidebar-footer">
-      <span>&#128100;</span>
-      <span>Admin &middot; Softwarica</span>
+      <div class="sidebar-user">
+        <div class="sidebar-user-name" id="sidebarAdminName">Administrator</div>
+        <div class="sidebar-user-email" id="sidebarAdminEmail">Loading session...</div>
+      </div>
     </div>
   </aside>
 
   <!-- Main Content -->
   <main class="main-content">
     <header class="top-bar">
-      <div>
-        <h1>Admin Dashboard</h1>
-        <p class="top-date">Saturday, 4 October 2026</p>
+      <div class="top-left">
+        <button type="button" class="mobile-menu-btn" id="adminSidebarToggle" aria-label="Toggle admin menu" aria-expanded="false">&#9776; Menu</button>
+        <div>
+          <h1>Admin Dashboard</h1>
+          <p class="top-subtitle" id="adminWelcomeText">Loading admin overview...</p>
+        </div>
       </div>
-      <span class="overdue-pill"><span class="overdue-dot"></span> 2 overdue</span>
+      <div class="top-right">
+        <div class="admin-profile-chip">
+          <div class="admin-avatar" id="adminAvatarInitials">AD</div>
+          <div class="admin-chip-meta">
+            <span class="admin-chip-name" id="headerAdminName">Admin</span>
+            <span class="admin-chip-role">Administrator</span>
+          </div>
+        </div>
+        <button type="button" class="btn-register np-logout-btn" style="padding:8px 14px;font-size:13px;cursor:pointer;">Log Out</button>
+      </div>
     </header>
 
-    <!-- Stat Cards -->
-    <section class="stats-grid" aria-label="Dashboard statistics">
+    <div class="state-success" id="dashboardFeedback" role="status"></div>
+    <div class="state-error" id="dashboardError" role="alert"></div>
+
+    <!-- Summary Metric Cards -->
+    <section class="stats-grid" aria-label="Request summary metrics">
       <div class="stat-card">
-        <div class="stat-label">Pending Verification</div>
-        <div class="stat-num num-amber">3</div>
+        <div class="stat-label">Pending Requests</div>
+        <div class="stat-num num-amber" id="statPending">—</div>
+        <div class="stat-meta">Awaiting admin review</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Active Donations</div>
-        <div class="stat-num num-blue">18</div>
+        <div class="stat-label">Approved Requests</div>
+        <div class="stat-num num-green" id="statApproved">—</div>
+        <div class="stat-meta">Published on Browse</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Overdue Commitments</div>
-        <div class="stat-num num-red">2</div>
+        <div class="stat-label">Rejected Requests</div>
+        <div class="stat-num" id="statRejected">—</div>
+        <div class="stat-meta">Currently unavailable</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Open Disputes</div>
-        <div class="stat-num num-amber">1</div>
+        <div class="stat-label">Total Requests</div>
+        <div class="stat-num" id="statTotal">—</div>
+        <div class="stat-meta">Currently unavailable</div>
       </div>
     </section>
 
-    <!-- Pending Requests -->
-    <section class="section-block" aria-label="Pending Requests">
-      <h2 class="section-title">Pending Requests</h2>
-      <p class="section-sub">Review evidence, then approve or reject.</p>
+    <!-- Pending Verification Queue -->
+    <section class="section-block" aria-label="Pending Verification">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Pending Verification</h2>
+          <p class="section-sub">Review submitted evidence files before approving or rejecting requests.</p>
+        </div>
+        <a href="verifications.html" class="section-link">Open Verification Queue &rarr;</a>
+      </div>
 
-      <div class="table-wrap">
+      <div class="table-responsive table-wrap">
         <table>
           <thead>
             <tr>
@@ -546,136 +865,300 @@
               <th>Requester</th>
               <th>Items</th>
               <th>Evidence</th>
+              <th>Status</th>
               <th>Submitted</th>
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody id="pendingTableBody">
             <tr>
-              <td class="cell-strong">Winter Blanket Drive</td>
-              <td>Sita Sharma</td>
-              <td>3 items</td>
-              <td><span class="evidence-pill">3 files</span></td>
-              <td>2 days ago</td>
-              <td>
-                <div class="action-btns">
-                  <button type="button" class="btn-approve">Approve</button>
-                  <button type="button" class="btn-reject">Reject</button>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="cell-strong">School Stationery Sets</td>
-              <td>Gita K.C.</td>
-              <td>2 items</td>
-              <td><span class="evidence-pill">2 files</span></td>
-              <td>1 day ago</td>
-              <td>
-                <div class="action-btns">
-                  <button type="button" class="btn-approve">Approve</button>
-                  <button type="button" class="btn-reject">Reject</button>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="cell-strong">Rice &amp; Lentils (60 kg)</td>
-              <td>Hari Bahadur</td>
-              <td>1 item</td>
-              <td><span class="evidence-pill">1 file</span></td>
-              <td>5 hrs ago</td>
-              <td>
-                <div class="action-btns">
-                  <button type="button" class="btn-approve">Approve</button>
-                  <button type="button" class="btn-reject">Reject</button>
-                </div>
-              </td>
+              <td colspan="7" class="state-box">Loading pending requests...</td>
             </tr>
           </tbody>
         </table>
       </div>
     </section>
 
-    <!-- Donor Reliability -->
-    <section class="section-block" aria-label="Donor Reliability">
-      <div class="section-title-row">
-        <h2 class="section-title">Donor Reliability</h2>
-        <span class="internal-pill">Admin only &middot; never public</span>
-      </div>
-      <p class="section-sub">Internal signal only. Never shown as a public ranking.</p>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Donor</th>
-              <th>Completed</th>
-              <th>Failed / Expired</th>
-              <th>Reliability</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="cell-strong">Ramesh K.</td>
-              <td>12</td>
-              <td>0</td>
-              <td>
-                <div class="reliability-cell">
-                  <div class="rel-track"><div class="rel-fill-green" style="width: 95%;"></div></div>
-                  <span class="rel-pct">95%</span>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="cell-strong">Anita S.</td>
-              <td>8</td>
-              <td class="failed-red">1</td>
-              <td>
-                <div class="reliability-cell">
-                  <div class="rel-track"><div class="rel-fill-green" style="width: 85%;"></div></div>
-                  <span class="rel-pct">85%</span>
-                </div>
-              </td>
-            </tr>
-            <tr>
-              <td class="cell-strong">Bikash T.</td>
-              <td>2</td>
-              <td class="failed-red">3</td>
-              <td>
-                <div class="reliability-cell">
-                  <div class="rel-track"><div class="rel-fill-red" style="width: 40%;"></div></div>
-                  <span class="rel-pct">40%</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- Recent Disputes -->
-    <section class="section-block" aria-label="Recent Disputes">
-      <h2 class="section-title">Recent Disputes</h2>
-      <div class="dispute-card">
-        <div>
-          <span class="dispute-badge">Partial receipt reported</span>
-          <div class="dispute-meta">Donation #D-1042 &middot; Winter Blanket Drive &middot; reported by Sita Sharma 1 hr ago</div>
+    <!-- Lower Grid: Category Breakdown + Recent Activity -->
+    <section class="lower-grid" aria-label="Analytics and recent activity">
+      <div class="card panel-card">
+        <div class="section-header" style="margin-bottom:4px;">
+          <div>
+            <h2 class="section-title">Category Breakdown</h2>
+            <p class="section-sub">Derived from live pending and approved requests.</p>
+          </div>
         </div>
-        <a href="disputes.html" class="btn-review">Review Case</a>
+        <div id="categoryBreakdownBody" class="state-box">Loading category data...</div>
+      </div>
+
+      <div class="card panel-card">
+        <div class="section-header" style="margin-bottom:4px;">
+          <div>
+            <h2 class="section-title">Session Activity</h2>
+            <p class="section-sub">Verification actions recorded during this session.</p>
+          </div>
+          <a href="disputes.html" class="section-link">Disputes &rarr;</a>
+        </div>
+        <div id="recentActivityBody">
+          <div class="state-box" style="padding:20px 12px;">
+            No verification actions recorded in this session yet.
+          </div>
+        </div>
       </div>
     </section>
-
   </main>
 
+  <!-- Rejection Reason Modal -->
+  <div class="modal-overlay" id="rejectModal" role="dialog" aria-modal="true" aria-labelledby="rejectModalTitle">
+    <div class="modal-content">
+      <h2 class="modal-title" id="rejectModalTitle">Reject Donation Request</h2>
+      <p class="modal-desc" id="rejectModalDesc">Provide a clear reason for rejecting this request. This will be recorded in the audit log.</p>
+      <label for="rejectReasonInput" style="display:block;font-size:13px;font-weight:500;margin-bottom:6px;">Rejection reason</label>
+      <textarea id="rejectReasonInput" rows="3" style="width:100%;padding:10px 12px;border:1px solid var(--np-border);" placeholder="e.g. Ward verification document is unreadable or missing stamp."></textarea>
+      <div class="modal-actions">
+        <button type="button" class="btn-login" id="cancelRejectBtn" style="padding:8px 14px;font-size:13px;cursor:pointer;">Cancel</button>
+        <button type="button" class="btn-register" id="confirmRejectBtn" style="padding:8px 14px;font-size:13px;cursor:pointer;">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    document.querySelectorAll('.btn-approve, .btn-reject').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const row = btn.closest('tr');
-        const isApprove = btn.classList.contains('btn-approve');
-        btn.closest('.action-btns').innerHTML = isApprove
-          ? '<span style="color:#15803d;font-weight:700;font-size:12px;">Approved</span>'
-          : '<span style="color:#dc2626;font-weight:700;font-size:12px;">Rejected</span>';
+    const adminSidebar = document.getElementById('adminSidebar');
+    const adminToggle = document.getElementById('adminSidebarToggle');
+    const adminClose = document.getElementById('adminSidebarClose');
+    const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+    function setSidebarOpen(open) {
+      if (!adminSidebar) return;
+      adminSidebar.classList.toggle('open', open);
+      if (sidebarBackdrop) sidebarBackdrop.classList.toggle('open', open);
+      if (adminToggle) adminToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    if (adminToggle) adminToggle.addEventListener('click', () => setSidebarOpen(!adminSidebar.classList.contains('open')));
+    if (adminClose) adminClose.addEventListener('click', () => setSidebarOpen(false));
+    if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
+
+    const sessionActivity = [];
+    let activeRejectRequestId = null;
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      } catch (_) {
+        return '—';
+      }
+    }
+
+    function showFeedback(msg) {
+      const el = document.getElementById('dashboardFeedback');
+      el.textContent = msg;
+      el.style.display = 'block';
+      document.getElementById('dashboardError').style.display = 'none';
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('dashboardError');
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function pushActivity(description) {
+      sessionActivity.unshift({ description, time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) });
+      const container = document.getElementById('recentActivityBody');
+      container.innerHTML = `<ul class="activity-list">${sessionActivity.map(item => `
+        <li class="activity-item">
+          <div>${escapeHtml(item.description)}</div>
+          <div class="activity-time">${escapeHtml(item.time)}</div>
+        </li>
+      `).join('')}</ul>`;
+    }
+
+    function renderCategoryBreakdown(allRequests) {
+      const container = document.getElementById('categoryBreakdownBody');
+      if (!allRequests.length) {
+        container.className = 'state-box';
+        container.textContent = 'No pending or approved requests available yet.';
+        return;
+      }
+      const counts = {};
+      allRequests.forEach(r => {
+        const cat = (r.category || 'Uncategorized').trim();
+        counts[cat] = (counts[cat] || 0) + 1;
       });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const maxVal = entries[0][1] || 1;
+      container.className = 'category-list';
+      container.innerHTML = entries.map(([cat, count]) => {
+        const pct = Math.round((count / maxVal) * 100);
+        return `
+          <div class="cat-row">
+            <div class="cat-row-top">
+              <span class="cat-name">${escapeHtml(cat)}</span>
+              <span class="cat-count">${count} request${count === 1 ? '' : 's'}</span>
+            </div>
+            <div class="cat-track"><div class="cat-fill" style="width:${pct}%;"></div></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPendingTable(pendingRequests) {
+      const tbody = document.getElementById('pendingTableBody');
+      if (!pendingRequests.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="state-box">No pending requests awaiting verification.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = pendingRequests.map(req => {
+        const itemCount = Array.isArray(req.items) ? req.items.length : 0;
+        const evList = Array.isArray(req.evidence) && req.evidence.length
+          ? `<div class="evidence-list">${req.evidence.map((ev, idx) =>
+              `<a class="evidence-link" href="/api/admin/evidence/${ev.id}" target="_blank" rel="noopener">File ${idx + 1}</a>`
+            ).join('')}</div>`
+          : '<span class="cell-sub">None</span>';
+
+        return `
+          <tr data-request-id="${req.id}">
+            <td>
+              <div class="cell-strong">${escapeHtml(req.title)}</div>
+              <div class="cell-sub">${escapeHtml(req.category || 'General')} &middot; ${escapeHtml(req.location || 'Nepal')}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(req.requester_name || 'Citizen')}</div>
+              <div class="cell-sub">${escapeHtml(req.requester_email || '')}</div>
+            </td>
+            <td>${itemCount} item${itemCount === 1 ? '' : 's'}</td>
+            <td>${evList}</td>
+            <td><span class="status-badge status-pending">Pending</span></td>
+            <td>${formatDate(req.created_at)}</td>
+            <td>
+              <div class="action-btns">
+                <button type="button" class="btn-approve" data-action="approve" data-id="${req.id}" data-title="${escapeHtml(req.title)}">Approve</button>
+                <button type="button" class="btn-reject" data-action="reject" data-id="${req.id}" data-title="${escapeHtml(req.title)}">Reject</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function loadDashboardData() {
+      const todayLabel = new Date().toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      try {
+        const meRes = await fetch('/api/auth/me', { credentials: 'include' });
+        if (meRes.ok) {
+          const meData = await meRes.json();
+          const u = meData && meData.user;
+          if (u) {
+            const name = u.full_name || u.fullName || 'Administrator';
+            const initials = name.split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || 'AD';
+            document.getElementById('adminWelcomeText').textContent = `Welcome back, ${name} · ${todayLabel}`;
+            document.getElementById('headerAdminName').textContent = name;
+            document.getElementById('adminAvatarInitials').textContent = initials;
+            document.getElementById('sidebarAdminName').textContent = name;
+            document.getElementById('sidebarAdminEmail').textContent = u.email || '';
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const [pendingRes, approvedRes] = await Promise.all([
+          fetch('/api/admin/pending-requests', { credentials: 'include' }),
+          fetch('/api/requests', { credentials: 'include' })
+        ]);
+
+        if (!pendingRes.ok) {
+          throw new Error(`Unable to load pending requests (HTTP ${pendingRes.status})`);
+        }
+
+        const pendingJson = await pendingRes.json();
+        const pendingList = Array.isArray(pendingJson.requests) ? pendingJson.requests : [];
+        const approvedJson = approvedRes.ok ? await approvedRes.json() : { requests: [] };
+        const approvedList = Array.isArray(approvedJson.requests) ? approvedJson.requests : [];
+
+        document.getElementById('statPending').textContent = String(pendingList.length);
+        document.getElementById('statApproved').textContent = String(approvedList.length);
+        document.getElementById('sidebarPendingBadge').textContent = String(pendingList.length);
+
+        renderPendingTable(pendingList);
+        renderCategoryBreakdown([...pendingList, ...approvedList]);
+      } catch (err) {
+        showError(err.message || 'Unable to load dashboard data. Please refresh and try again.');
+        document.getElementById('pendingTableBody').innerHTML = '<tr><td colspan="7" class="state-box">Could not load pending requests. Please refresh.</td></tr>';
+        document.getElementById('categoryBreakdownBody').textContent = 'Unavailable.';
+      }
+    }
+
+    document.getElementById('pendingTableBody').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      const title = btn.getAttribute('data-title') || `Request #${id}`;
+      const action = btn.getAttribute('data-action');
+
+      if (action === 'approve') {
+        btn.disabled = true;
+        try {
+          const res = await fetch(`/api/admin/requests/${id}/approve`, { method: 'PATCH', credentials: 'include' });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.message || 'Approval failed');
+          showFeedback(`Approved "${title}" and published to Browse Requests.`);
+          pushActivity(`Approved request "${title}" (#${id})`);
+          await loadDashboardData();
+        } catch (err) {
+          showError(err.message);
+          btn.disabled = false;
+        }
+      } else if (action === 'reject') {
+        activeRejectRequestId = { id, title };
+        document.getElementById('rejectModalDesc').textContent = `Provide a rejection reason for "${title}". This is recorded in the audit log.`;
+        document.getElementById('rejectReasonInput').value = '';
+        document.getElementById('rejectModal').classList.add('open');
+      }
     });
+
+    document.getElementById('cancelRejectBtn').addEventListener('click', () => {
+      activeRejectRequestId = null;
+      document.getElementById('rejectModal').classList.remove('open');
+    });
+
+    document.getElementById('confirmRejectBtn').addEventListener('click', async () => {
+      if (!activeRejectRequestId) return;
+      const reason = document.getElementById('rejectReasonInput').value.trim();
+      if (!reason) {
+        showError('Please enter a rejection reason.');
+        return;
+      }
+      const confirmBtn = document.getElementById('confirmRejectBtn');
+      confirmBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/requests/${activeRejectRequestId.id}/reject`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ rejection_reason: reason })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Rejection failed');
+        showFeedback(`Rejected "${activeRejectRequestId.title}".`);
+        pushActivity(`Rejected request "${activeRejectRequestId.title}" (#${activeRejectRequestId.id}): ${reason}`);
+        document.getElementById('rejectModal').classList.remove('open');
+        activeRejectRequestId = null;
+        await loadDashboardData();
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        confirmBtn.disabled = false;
+      }
+    });
+
+    loadDashboardData();
   </script>
 </body>
 </html>
