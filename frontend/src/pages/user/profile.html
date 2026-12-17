@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Profile — NepalPulse</title>
+  <script src="/public/js/authGuard.js" data-role="user"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -82,6 +83,7 @@
       .stats-grid { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="/public/css/nepalpulse.css" />
 </head>
 <body>
 
@@ -100,7 +102,7 @@
       <ul class="nav-links">
         <li><a href="../home/index.html" class="nav-link">Home</a></li>
         <li><a href="../requests/browse-requests.html" class="nav-link">Browse Requests</a></li>
-        <li><a href="../home/about.html" class="nav-link">How It Works</a></li>
+        <li><a href="../home/about.html#how-it-works" class="nav-link">How It Works</a></li>
         <li><a href="../home/about.html" class="nav-link">About</a></li>
       </ul>
 
@@ -109,6 +111,7 @@
         <a href="../requests/my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
         <a href="profile.html" class="btn btn-outline btn-sm" style="border-color:#dc2626;color:#dc2626;background:#fef2f2;">Profile</a>
         <a href="../admin/dashboard.html" class="btn btn-secondary btn-sm admin-only-link" style="display:none;">Admin Console</a>
+        <button type="button" class="btn btn-primary btn-sm np-logout-btn">Log Out</button>
       </div>
 
       <button type="button" class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu">
@@ -125,6 +128,7 @@
         <a href="../requests/my-requests.html" class="btn btn-outline btn-sm">My Requests</a>
         <a href="profile.html" class="btn btn-outline btn-sm">Profile</a>
         <a href="../admin/dashboard.html" class="btn btn-secondary btn-sm admin-only-link" style="display:none;">Admin Console</a>
+        <button type="button" class="btn btn-primary btn-sm np-logout-btn">Log Out</button>
       </div>
     </div>
   </header>
@@ -135,15 +139,15 @@
 
       <section class="card profile-header-card" aria-label="User identity">
         <div class="avatar-wrap">
-          <div class="avatar-circle" id="avatarInitials">RK</div>
+          <div class="avatar-circle" id="avatarInitials">--</div>
           <div>
-            <h1 style="font-size:1.5rem;font-weight:800;" id="headerName">Ramesh Khadka</h1>
-            <div class="profile-meta" id="headerMeta">ramesh.khadka@gmail.com &middot; Lalitpur, Bagmati</div>
+            <h1 style="font-size:1.5rem;font-weight:800;" id="headerName">Loading profile...</h1>
+            <div class="profile-meta" id="headerMeta">Fetching authenticated account details</div>
           </div>
         </div>
-        <span class="badge badge-success">
+        <span class="badge badge-success" id="trustBadge" style="display:none;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-          Trust Score: 95% (Verified)
+          <span id="trustBadgeText"></span>
         </span>
       </section>
 
@@ -162,7 +166,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-label">Member Since</div>
-          <div class="stat-value" style="font-size:1.3rem;">Oct 2026</div>
+          <div class="stat-value" style="font-size:1.3rem;" id="memberSince">--</div>
         </div>
       </section>
 
@@ -173,17 +177,17 @@
           <form id="profileForm" novalidate>
             <div class="form-group">
               <label class="form-label" for="fullName">Full Name</label>
-              <input type="text" id="fullName" class="form-control" value="Ramesh Khadka" />
+              <input type="text" id="fullName" class="form-control" value="" placeholder="Your full name" />
               <div class="form-error" id="nameError">Full name cannot be empty.</div>
             </div>
             <div class="form-group">
               <label class="form-label" for="phoneInput">Phone Number</label>
-              <input type="tel" id="phoneInput" class="form-control" value="9841223344" />
+              <input type="tel" id="phoneInput" class="form-control" value="" placeholder="98XXXXXXXX" />
               <div class="form-error" id="phoneError">Enter a valid 10-digit Nepal phone number.</div>
             </div>
             <div class="form-group">
               <label class="form-label" for="districtInput">District / Address</label>
-              <input type="text" id="districtInput" class="form-control" value="Lalitpur, Bagmati" />
+              <input type="text" id="districtInput" class="form-control" value="" placeholder="e.g. Kathmandu, Bagmati" />
               <div class="form-error" id="districtError">District or address is required.</div>
             </div>
             <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -241,23 +245,51 @@
 
   <script>
     const alertBox = document.getElementById('profileAlert');
-    const currentUser = (() => {
-      try { return JSON.parse(localStorage.getItem('nepalpulse_current_user') || 'null'); } catch (_) { return null; }
-    })();
+    let currentUser = null;
 
-    if (currentUser && currentUser.email) {
-      const displayName = currentUser.fullName || currentUser.email.split('@')[0];
-      const district = currentUser.district || 'Kathmandu, Nepal';
-      document.getElementById('headerName').textContent = displayName;
-      document.getElementById('headerMeta').textContent = `${currentUser.email} · ${district}`;
-      document.getElementById('fullName').value = displayName;
-      document.getElementById('districtInput').value = district;
-      const initials = displayName.split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
-      document.getElementById('avatarInitials').textContent = initials || 'NP';
-      if (currentUser.role === 'admin') {
-        document.querySelectorAll('.admin-only-link').forEach(el => { el.style.display = 'inline-flex'; });
+    (async function hydrateProfile() {
+      try {
+        const res = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!res.ok) {
+          document.getElementById('headerName').textContent = 'Unavailable';
+          document.getElementById('headerMeta').textContent = 'Could not load profile from server.';
+          alertBox.textContent = 'Unable to load authenticated profile details.';
+          alertBox.style.display = 'block';
+          return;
+        }
+        const data = await res.json();
+        const user = data && data.user;
+        if (!user) return;
+        currentUser = user;
+
+        const displayName = user.full_name || user.fullName || user.email;
+        const district = user.district || 'Not specified';
+        document.getElementById('headerName').textContent = displayName;
+        document.getElementById('headerMeta').textContent = `${user.email} · ${district}`;
+        document.getElementById('fullName').value = displayName;
+        document.getElementById('phoneInput').value = user.phone || '';
+        document.getElementById('districtInput').value = user.district || '';
+
+        const initials = displayName.split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+        document.getElementById('avatarInitials').textContent = initials || 'NP';
+
+        if (user.created_at) {
+          const dt = new Date(user.created_at);
+          document.getElementById('memberSince').textContent = dt.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+        }
+
+        if (user.role === 'admin') {
+          document.querySelectorAll('.admin-only-link').forEach(el => { el.style.display = 'inline-flex'; });
+          if (typeof user.trust_score === 'number') {
+            document.getElementById('trustBadgeText').textContent = `Trust Score: ${user.trust_score}% (Internal)`;
+            document.getElementById('trustBadge').style.display = 'inline-flex';
+          }
+        }
+      } catch (_) {
+        document.getElementById('headerName').textContent = 'Unavailable';
+        document.getElementById('headerMeta').textContent = 'Network error loading profile.';
       }
-    }
+    })();
 
     document.getElementById('profileForm').addEventListener('submit', e => {
       e.preventDefault();
