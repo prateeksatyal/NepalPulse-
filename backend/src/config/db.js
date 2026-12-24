@@ -1,6 +1,8 @@
-const { Pool } = require('pg');
+import pg from 'pg';
 
-const pool = new Pool({
+const { Pool } = pg;
+
+export const pool = new Pool({
   host: process.env.PGHOST || 'localhost',
   port: Number(process.env.PGPORT) || 5432,
   database: process.env.PGDATABASE || 'nepalpulse',
@@ -14,8 +16,8 @@ pool.on('error', (err) => {
   console.error('Unexpected PostgreSQL pool error:', err);
 });
 
-async function query(text, params) {
+export async function query(text, params) {
   return pool.query(text, params);
 }
 
-module.exports = { pool, query };
+export default pool;

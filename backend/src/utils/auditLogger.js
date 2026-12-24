@@ -1,6 +1,6 @@
-const { query } = require('../config/db');
+import { query } from '../config/db.js';
 
-async function logAction({ adminId, action, targetType, targetId, details = {} }) {
+export async function logAction({ adminId, action, targetType, targetId, details = {} }) {
   const result = await query(
     `INSERT INTO audit_logs (admin_id, action, target_type, target_id, details)
      VALUES ($1, $2, $3, $4, $5::jsonb)
@@ -9,5 +9,3 @@ async function logAction({ adminId, action, targetType, targetId, details = {} }
   );
   return result.rows[0];
 }
-
-module.exports = { logAction };

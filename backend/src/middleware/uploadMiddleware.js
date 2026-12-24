@@ -1,8 +1,8 @@
-const fs = require('fs');
-const path = require('path');
-const multer = require('multer');
+import fs from 'fs';
+import path from 'path';
+import multer from 'multer';
 
-const uploadDir = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
+export const uploadDir = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
@@ -55,7 +55,7 @@ function cleanupFiles(files) {
   }
 }
 
-function validateUploadedFiles(req, res, next) {
+export function validateUploadedFiles(req, res, next) {
   const files = req.files || (req.file ? [req.file] : []);
   for (const file of files) {
     if (!hasValidMagicBytes(file.path, file.mimetype)) {
@@ -69,10 +69,8 @@ function validateUploadedFiles(req, res, next) {
   return next();
 }
 
-const uploadEvidence = multer({
+export const uploadEvidence = multer({
   storage,
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 }
 });
-
-module.exports = { uploadEvidence, validateUploadedFiles, uploadDir };

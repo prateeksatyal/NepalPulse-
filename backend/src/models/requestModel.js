@@ -1,6 +1,6 @@
-const { pool, query } = require('../config/db');
+import { pool, query } from '../config/db.js';
 
-async function createRequestWithItemsAndEvidence({
+export async function createRequestWithItemsAndEvidence({
   requesterId,
   title,
   category,
@@ -55,7 +55,7 @@ async function createRequestWithItemsAndEvidence({
   }
 }
 
-async function getApprovedRequests({ category, location, search }) {
+export async function getApprovedRequests({ category, location, search }) {
   const params = [];
   const conditions = [`dr.status = 'approved'`];
 
@@ -76,17 +76,32 @@ async function getApprovedRequests({ category, location, search }) {
 
   const sql = `
     SELECT dr.id, dr.title, dr.category, dr.urgency, dr.location, dr.description, dr.status, dr.created_at,
-           u.full_name AS requester_name
+           u.full_name AS requester_name,
+           COALESCE(
+             json_agg(
+               json_build_object(
+                 'id', ri.id,
+                 'item_name', ri.item_name,
+                 'quantity_needed', ri.quantity_needed,
+                 'quantity_reserved', ri.quantity_reserved,
+                 'quantity_fulfilled', ri.quantity_fulfilled,
+                 'unit', ri.unit
+               ) ORDER BY ri.id
+             ) FILTER (WHERE ri.id IS NOT NULL),
+             '[]'
+           ) AS items
     FROM donation_requests dr
     JOIN users u ON u.id = dr.requester_id
+    LEFT JOIN request_items ri ON ri.request_id = dr.id
     WHERE ${conditions.join(' AND ')}
+    GROUP BY dr.id, u.full_name
     ORDER BY dr.created_at DESC
   `;
   const result = await query(sql, params);
   return result.rows;
 }
 
-async function getRequestById(id) {
+export async function getRequestById(id) {
   const reqRes = await query(
     `SELECT dr.*, u.full_name AS requester_name
      FROM donation_requests dr
@@ -103,15 +118,33 @@ async function getRequestById(id) {
   return { ...requestRow, items: itemsRes.rows, evidence: evRes.rows };
 }
 
-async function getRequestsByUserId(userId) {
+export async function getRequestsByUserId(userId) {
   const result = await query(
-    `SELECT * FROM donation_requests WHERE requester_id = $1 ORDER BY created_at DESC`,
+    `SELECT dr.*,
+            COALESCE(
+              json_agg(
+                json_build_object(
+                  'id', ri.id,
+                  'item_name', ri.item_name,
+                  'quantity_needed', ri.quantity_needed,
+                  'quantity_reserved', ri.quantity_reserved,
+                  'quantity_fulfilled', ri.quantity_fulfilled,
+                  'unit', ri.unit
+                ) ORDER BY ri.id
+              ) FILTER (WHERE ri.id IS NOT NULL),
+              '[]'
+            ) AS items
+     FROM donation_requests dr
+     LEFT JOIN request_items ri ON ri.request_id = dr.id
+     WHERE dr.requester_id = $1
+     GROUP BY dr.id
+     ORDER BY dr.created_at DESC`,
     [userId]
   );
   return result.rows;
 }
 
-async function updateRequestDetails(id, requesterId, { title, category, urgency, location, description, contactPhone }) {
+export async function updateRequestDetails(id, requesterId, { title, category, urgency, location, description, contactPhone }) {
   const result = await query(
     `UPDATE donation_requests
      SET title = $1, category = $2, urgency = $3, location = $4, description = $5, contact_phone = $6, updated_at = NOW()
@@ -122,7 +155,7 @@ async function updateRequestDetails(id, requesterId, { title, category, urgency,
   return result.rows[0] || null;
 }
 
-async function closeRequestEarly(id, requesterId) {
+export async function closeRequestEarly(id, requesterId) {
   const result = await query(
     `UPDATE donation_requests
      SET status = 'closed', updated_at = NOW()
@@ -132,12 +165,3 @@ async function closeRequestEarly(id, requesterId) {
   );
   return result.rows[0] || null;
 }
-
-module.exports = {
-  createRequestWithItemsAndEvidence,
-  getApprovedRequests,
-  getRequestById,
-  getRequestsByUserId,
-  updateRequestDetails,
-  closeRequestEarly
-};

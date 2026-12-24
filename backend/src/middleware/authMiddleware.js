@@ -1,7 +1,7 @@
-const jwt = require('jsonwebtoken');
-const { getJwtSecret } = require('../utils/jwtSecret');
+import jwt from 'jsonwebtoken';
+import { getJwtSecret } from '../utils/jwtSecret.js';
 
-function protect(req, res, next) {
+export function protect(req, res, next) {
   const cookieToken = req.cookies && req.cookies.token;
   const authHeader = req.headers.authorization || '';
   const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
@@ -20,7 +20,7 @@ function protect(req, res, next) {
   }
 }
 
-function authorize(...roles) {
+export function authorize(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({ success: false, message: 'Forbidden: insufficient role permissions.' });
@@ -29,8 +29,4 @@ function authorize(...roles) {
   };
 }
 
-module.exports = {
-  protect,
-  authorize,
-  authenticateToken: protect
-};
+export const authenticateToken = protect;

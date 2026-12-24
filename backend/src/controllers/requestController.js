@@ -1,6 +1,6 @@
-const requestModel = require('../models/requestModel');
+import * as requestModel from '../models/requestModel.js';
 
-async function createRequest(req, res, next) {
+export async function createRequest(req, res, next) {
   try {
     const { title, category, urgency, location, description, contactPhone } = req.body;
     let items = req.body.items;
@@ -41,7 +41,7 @@ async function createRequest(req, res, next) {
   }
 }
 
-async function listRequests(req, res, next) {
+export async function listRequests(req, res, next) {
   try {
     const requests = await requestModel.getApprovedRequests({
       category: req.query.category,
@@ -54,9 +54,13 @@ async function listRequests(req, res, next) {
   }
 }
 
-async function getRequestDetails(req, res, next) {
+export async function getRequestDetails(req, res, next) {
   try {
-    const request = await requestModel.getRequestById(Number(req.params.id));
+    const requestId = Number(req.params.id);
+    if (!Number.isInteger(requestId) || requestId <= 0) {
+      return res.status(404).json({ success: false, message: 'Donation request not found.' });
+    }
+    const request = await requestModel.getRequestById(requestId);
     if (!request) {
       return res.status(404).json({ success: false, message: 'Donation request not found.' });
     }
@@ -66,7 +70,7 @@ async function getRequestDetails(req, res, next) {
   }
 }
 
-async function myRequests(req, res, next) {
+export async function myRequests(req, res, next) {
   try {
     const requests = await requestModel.getRequestsByUserId(req.user.id);
     return res.json({ success: true, requests });
@@ -75,7 +79,7 @@ async function myRequests(req, res, next) {
   }
 }
 
-async function editRequest(req, res, next) {
+export async function editRequest(req, res, next) {
   try {
     const updated = await requestModel.updateRequestDetails(Number(req.params.id), req.user.id, req.body);
     if (!updated) {
@@ -87,7 +91,7 @@ async function editRequest(req, res, next) {
   }
 }
 
-async function closeRequest(req, res, next) {
+export async function closeRequest(req, res, next) {
   try {
     const closed = await requestModel.closeRequestEarly(Number(req.params.id), req.user.id);
     if (!closed) {
@@ -98,12 +102,3 @@ async function closeRequest(req, res, next) {
     return next(err);
   }
 }
-
-module.exports = {
-  createRequest,
-  listRequests,
-  getRequestDetails,
-  myRequests,
-  editRequest,
-  closeRequest
-};

@@ -1,11 +1,11 @@
-const crypto = require('crypto');
+import crypto from 'crypto';
 
 let cachedDevSecret = null;
 
 /**
  * Resolves the JWT signing secret without a hardcoded static fallback.
  */
-function getJwtSecret() {
+export function getJwtSecret() {
   if (process.env.JWT_SECRET && process.env.JWT_SECRET.trim()) {
     return process.env.JWT_SECRET.trim();
   }
@@ -17,5 +17,3 @@ function getJwtSecret() {
   }
   return cachedDevSecret;
 }
-
-module.exports = { getJwtSecret };

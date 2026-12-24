@@ -1,6 +1,6 @@
-const express = require('express');
-const adminController = require('../controllers/adminController');
-const { protect, authorize } = require('../middleware/authMiddleware');
+import express from 'express';
+import * as adminController from '../controllers/adminController.js';
+import { protect, authorize } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -11,4 +11,4 @@ router.get('/evidence/:id', adminController.getEvidenceFile);
 router.patch('/requests/:id/approve', adminController.approveRequest);
 router.patch('/requests/:id/reject', adminController.rejectRequest);
 
-module.exports = router;
+export default router;

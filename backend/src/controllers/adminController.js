@@ -1,10 +1,10 @@
-const fs = require('fs');
-const path = require('path');
-const { query } = require('../config/db');
-const { logAction } = require('../utils/auditLogger');
-const { uploadDir } = require('../middleware/uploadMiddleware');
+import fs from 'fs';
+import path from 'path';
+import { query } from '../config/db.js';
+import { logAction } from '../utils/auditLogger.js';
+import { uploadDir } from '../middleware/uploadMiddleware.js';
 
-async function getPendingRequests(req, res, next) {
+export async function getPendingRequests(req, res, next) {
   try {
     const reqRes = await query(
       `SELECT dr.*, u.full_name AS requester_name, u.email AS requester_email
@@ -27,7 +27,7 @@ async function getPendingRequests(req, res, next) {
   }
 }
 
-async function approveRequest(req, res, next) {
+export async function approveRequest(req, res, next) {
   try {
     const requestId = Number(req.params.id);
     const result = await query(
@@ -57,7 +57,7 @@ async function approveRequest(req, res, next) {
   }
 }
 
-async function rejectRequest(req, res, next) {
+export async function rejectRequest(req, res, next) {
   try {
     const requestId = Number(req.params.id);
     const { rejection_reason: rejectionReason } = req.body;
@@ -93,7 +93,7 @@ async function rejectRequest(req, res, next) {
   }
 }
 
-async function getEvidenceFile(req, res, next) {
+export async function getEvidenceFile(req, res, next) {
   try {
     const evidenceId = Number(req.params.id);
     if (!Number.isInteger(evidenceId) || evidenceId <= 0) {
@@ -125,5 +125,3 @@ async function getEvidenceFile(req, res, next) {
     return next(err);
   }
 }
-
-module.exports = { getPendingRequests, approveRequest, rejectRequest, getEvidenceFile };

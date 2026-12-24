@@ -1,7 +1,7 @@
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const userModel = require('../models/userModel');
-const { getJwtSecret } = require('../utils/jwtSecret');
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import * as userModel from '../models/userModel.js';
+import { getJwtSecret } from '../utils/jwtSecret.js';
 
 function signToken(user) {
   return jwt.sign(
@@ -20,7 +20,7 @@ function setTokenCookie(res, token) {
   });
 }
 
-async function register(req, res, next) {
+export async function register(req, res, next) {
   try {
     const { fullName, email, password, phone, district } = req.body;
     if (!fullName || !email || !password) {
@@ -46,7 +46,7 @@ async function register(req, res, next) {
   }
 }
 
-async function login(req, res, next) {
+export async function login(req, res, next) {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -73,7 +73,7 @@ async function login(req, res, next) {
   }
 }
 
-async function getMe(req, res, next) {
+export async function getMe(req, res, next) {
   try {
     const user = await userModel.findUserById(req.user.id);
     if (!user) {
@@ -85,7 +85,7 @@ async function getMe(req, res, next) {
   }
 }
 
-function logout(req, res) {
+export function logout(req, res) {
   res.clearCookie('token', {
     httpOnly: true,
     sameSite: 'lax',
@@ -93,5 +93,3 @@ function logout(req, res) {
   });
   return res.json({ success: true, message: 'Logged out successfully.' });
 }
-
-module.exports = { register, login, getMe, logout };
