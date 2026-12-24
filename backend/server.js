@@ -1,20 +1,46 @@
-require('dotenv').config();
-const path = require('path');
-const express = require('express');
-const cors = require('cors');
+import 'dotenv/config';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
 
-const authRoutes = require('./src/routes/authRoutes');
-const requestRoutes = require('./src/routes/requestRoutes');
-const { notFoundHandler, errorHandler } = require('./src/middleware/errorHandler');
+import authRoutes from './src/routes/authRoutes.js';
+import requestRoutes from './src/routes/requestRoutes.js';
+import donationRoutes from './src/routes/donationRoutes.js';
+import adminRoutes from './src/routes/adminRoutes.js';
+import { notFoundHandler, errorHandler } from './src/middleware/errorHandler.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8000;
 
-app.use(cors());
+const allowedOrigins = (
+  process.env.CORS_ORIGINS ||
+  'http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000'
+)
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    const err = new Error('Origin not allowed by CORS');
+    err.statusCode = 403;
+    return callback(err);
+  },
+  credentials: true
+}));
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Static assets and pages
+// Static assets and legacy HTML pages (preserved during staged migration)
 app.use('/public', express.static(path.join(__dirname, '..', 'frontend', 'public')));
 app.use('/views', express.static(path.join(__dirname, '..', 'frontend', 'src', 'pages')));
 app.use(express.static(path.join(__dirname, '..', 'frontend', 'src', 'pages')));
@@ -27,6 +53,8 @@ app.get('/api/health', (req, res) => {
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/requests', requestRoutes);
+app.use('/api/donations', donationRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Default home route
 app.get('/', (req, res) => {
@@ -36,10 +64,10 @@ app.get('/', (req, res) => {
 app.use(notFoundHandler);
 app.use(errorHandler);
 
-if (require.main === module) {
+if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   app.listen(PORT, () => {
-    console.log(`NepalPulse server running on http://localhost:${PORT}`);
+    console.log(`NepalPulse API server running on http://localhost:${PORT}`);
   });
 }
 
-module.exports = app;
+export default app;
