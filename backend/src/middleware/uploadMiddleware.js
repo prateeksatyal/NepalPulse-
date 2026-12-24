@@ -1,8 +1,8 @@
-const fs = require('fs');
-const path = require('path');
-const multer = require('multer');
+import fs from 'fs';
+import path from 'path';
+import multer from 'multer';
 
-const uploadDir = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'public/uploads/evidence');
+export const uploadDir = path.resolve(process.cwd(), process.env.UPLOAD_DIR || 'uploads');
 fs.mkdirSync(uploadDir, { recursive: true });
 
 const storage = multer.diskStorage({
@@ -25,10 +25,52 @@ function fileFilter(req, file, cb) {
   return cb(null, true);
 }
 
-const uploadEvidence = multer({
+function hasValidMagicBytes(filePath, mimetype) {
+  const fd = fs.openSync(filePath, 'r');
+  try {
+    const buf = Buffer.alloc(4);
+    const bytesRead = fs.readSync(fd, buf, 0, 4, 0);
+    if (bytesRead < 3) return false;
+
+    if (mimetype === 'image/jpeg') {
+      return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+    }
+    if (mimetype === 'image/png') {
+      return bytesRead === 4 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+    }
+    if (mimetype === 'application/pdf') {
+      return bytesRead === 4 && buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46;
+    }
+    return false;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function cleanupFiles(files) {
+  for (const f of files || []) {
+    try {
+      if (f && f.path && fs.existsSync(f.path)) fs.unlinkSync(f.path);
+    } catch (_) {}
+  }
+}
+
+export function validateUploadedFiles(req, res, next) {
+  const files = req.files || (req.file ? [req.file] : []);
+  for (const file of files) {
+    if (!hasValidMagicBytes(file.path, file.mimetype)) {
+      cleanupFiles(files);
+      return res.status(400).json({
+        success: false,
+        message: 'Uploaded file content does not match an allowed JPG, PNG, or PDF signature.'
+      });
+    }
+  }
+  return next();
+}
+
+export const uploadEvidence = multer({
   storage,
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 }
 });
-
-module.exports = { uploadEvidence };
