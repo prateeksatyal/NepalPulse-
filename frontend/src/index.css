@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Applied using unslop by Damir Sokolovsky (@heydamir), CC BY 4.0 */
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-crimson: #dc2626;
+  --color-crimson-hover: #b91c1c;
+  --color-navy: #0f172a;
+  --ease-unslop: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --sidebar-bg: #0F172A;
+  --sidebar-border: #1E293B;
+  --sidebar-text: #CBD5E1;
+  --sidebar-muted: #94A3B8;
+  --sidebar-hover: #1E293B;
+  --brand-red: #DC2626;
+  --brand-red-dark: #C81E1E;
+  --brand-red-light: #F87171;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
